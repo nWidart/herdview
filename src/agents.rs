@@ -193,13 +193,20 @@ pub fn is_orphaned_helper(process: &Proc, user: &Uid) -> bool {
     {
         return false;
     }
+    // An unreadable command line gives no evidence, so never flag it.
+    if process.cmd.is_empty() {
+        return false;
+    }
     let cmd = process.cmd.join(" ");
     if SYSTEM_MARKERS.iter().any(|marker| cmd.contains(marker)) {
         return false;
     }
-    let name = process.name.to_lowercase();
-    let agent_helper = AGENT_NAMES.iter().any(|agent| name.starts_with(agent))
+    // Case-sensitive, so the `Claude` desktop app never counts.
+    let agent_helper = AGENT_NAMES
+        .iter()
+        .any(|agent| process.name.starts_with(agent))
         || AGENT_PATHS.iter().any(|path| cmd.contains(path));
+    let name = process.name.to_lowercase();
     let runtime = TOOL_RUNTIMES
         .iter()
         .any(|runtime| name == *runtime || (*runtime == "python" && name.starts_with(runtime)));
@@ -592,6 +599,9 @@ mod tests {
             adopted(28, "python3", &["python3", "-m", "http.server"]),
             adopted(29, "ssh-agent", &["/usr/bin/ssh-agent", "-l"]),
             adopted(30, "claude", &["claude", "--model", "opus"]),
+            // The desktop app, with an unreadable command line.
+            adopted(31, "Claude", &[]),
+            adopted(32, "claude-helper", &[]),
         ] {
             assert!(!is_orphaned_helper(&p, &me()), "{:?}", p.cmd);
         }

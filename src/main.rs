@@ -11,9 +11,12 @@ mod tree;
 mod ui;
 
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use clap::Parser;
+use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 
 use app::App;
@@ -94,13 +97,21 @@ fn main() -> anyhow::Result<()> {
     }
     if cli.headless {
         let mut log = log.expect("--headless requires --log");
-        loop {
+        // launchd stops a job with SIGTERM and a closed terminal sends
+        // SIGHUP. Catch both, and Ctrl-C, so the partial bucket is written.
+        let stop = Arc::new(AtomicBool::new(false));
+        for signal in [SIGTERM, SIGHUP, SIGINT] {
+            signal_hook::flag::register(signal, Arc::clone(&stop))?;
+        }
+        while !stop.load(Ordering::Relaxed) {
             std::thread::sleep(REFRESH);
             app.refresh();
             if let Err(err) = log.record(history::now(), &app.agents) {
                 eprintln!("{LOG_ERROR}{err}");
             }
         }
+        log.flush(history::now())?;
+        return Ok(());
     }
     let result = ratatui::run(|terminal| -> anyhow::Result<()> {
         let mut last_refresh = Instant::now();
@@ -136,10 +147,9 @@ fn main() -> anyhow::Result<()> {
                     }
                     continue;
                 }
-                if app.confirm_kill {
-                    app.confirm_kill = false;
+                if let Some(target) = app.kill.take() {
                     if key.code == KeyCode::Char('y') {
-                        app.terminate_selected();
+                        app.terminate(target);
                     }
                     continue;
                 }
@@ -158,7 +168,7 @@ fn main() -> anyhow::Result<()> {
                         app.sort = app.sort.next();
                         app.sort_agents();
                     }
-                    KeyCode::Char('x') if app.selected.is_some() => app.confirm_kill = true,
+                    KeyCode::Char('x') => app.arm_kill(),
                     _ => {}
                 }
             }

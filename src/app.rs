@@ -58,7 +58,8 @@ pub struct App {
     pub table: TableState,
     pub selected: Option<AgentKey>,
     pub sort: SortBy,
-    pub confirm_kill: bool,
+    /// Set by `x`, cleared by the next key. Signalled only after `y`.
+    pub kill: Option<KillTarget>,
     pub status: String,
     /// Search text as typed. Filters live, also while editing.
     pub search: String,
@@ -103,7 +104,7 @@ impl App {
             table: TableState::default(),
             selected: None,
             sort: SortBy::Cpu,
-            confirm_kill: false,
+            kill: None,
             status: String::new(),
             search: String::new(),
             editing_search: false,
@@ -124,6 +125,7 @@ impl App {
         self.sys.refresh_cpu_usage();
         self.sys.refresh_memory();
         let procs = sample::snapshot(&self.sys);
+        self.titles.begin_refresh();
         self.agents = agents::collect(&procs, |id| self.titles.lookup(id));
         for agent in &mut self.agents {
             agent.status = agent.key.thread_id().and_then(|id| self.titles.status(id));
@@ -184,15 +186,10 @@ impl App {
                 .iter()
                 .position(|row| self.agents[row.agent].key == *key)
         });
-        // A pending kill must never move to another agent.
-        if self.confirm_kill && kept.is_none() {
-            self.confirm_kill = false;
-            self.status = "Selected agent is gone, terminate cancelled".to_owned();
-        }
         // Follow the top row, except while a kill waits for confirmation.
         // Otherwise keep the same agent selected. When the filter hides it,
         // stay at the same position, clamped to the visible rows.
-        let index = if self.follow_top && !self.confirm_kill && !self.view.is_empty() {
+        let index = if self.follow_top && self.kill.is_none() && !self.view.is_empty() {
             Some(0)
         } else {
             kept.or_else(|| {
@@ -279,29 +276,44 @@ impl App {
         self.agents.iter().find(|agent| agent.key == *key)
     }
 
-    /// Sends SIGTERM to the agent's processes, children before parents.
-    /// The member list can be up to one refresh old, so each PID is re-read
-    /// first and signalled only if it still names the same process.
-    pub fn terminate_selected(&mut self) {
+    /// Fixes the processes to terminate when `x` is pressed, so a refresh
+    /// before `y` cannot move the signal to another agent or process.
+    pub fn arm_kill(&mut self) {
         let Some(agent) = self.selected_agent() else {
             return;
         };
-        let members: Vec<(Pid, u64)> = agent
-            .members
-            .iter()
-            .map(|member| (Pid::from_u32(member.pid), member.start_time))
-            .collect();
-        let pids: Vec<Pid> = members.iter().map(|(pid, _)| *pid).collect();
-        let total = members.len();
-        let title = agent.title.clone();
+        let hidden_threads = self.selected_row().map_or(0, |row| row.hidden.len());
+        let names = if agent.key == AgentKey::Orphans {
+            let mut names: Vec<&str> = agent.members.iter().map(|m| m.name.as_str()).collect();
+            names.dedup();
+            Some(names.join(", "))
+        } else {
+            None
+        };
+        self.kill = Some(KillTarget {
+            title: agent.title.clone(),
+            members: agent
+                .members
+                .iter()
+                .map(|member| (Pid::from_u32(member.pid), member.start_time))
+                .collect(),
+            hidden_threads,
+            names,
+        });
+    }
 
+    /// Sends SIGTERM to the armed processes, children before parents. Each
+    /// PID is re-read first and signalled only if it still names the same
+    /// process.
+    pub fn terminate(&mut self, target: KillTarget) {
+        let pids: Vec<Pid> = target.members.iter().map(|(pid, _)| *pid).collect();
         self.sys.refresh_processes_specifics(
             ProcessesToUpdate::Some(&pids),
             true,
             ProcessRefreshKind::nothing(),
         );
         let (mut sent, mut skipped) = (0, 0);
-        for (pid, start_time) in members.into_iter().rev() {
+        for &(pid, start_time) in target.members.iter().rev() {
             match self.sys.process(pid) {
                 Some(process) if process.start_time() == start_time => {
                     if process.kill_with(Signal::Term) == Some(true) {
@@ -311,10 +323,24 @@ impl App {
                 _ => skipped += 1,
             }
         }
-        self.status = format!("Sent SIGTERM to {sent} of {total} processes of “{title}”");
+        self.status = format!(
+            "Sent SIGTERM to {sent} of {} processes of “{}”",
+            target.members.len(),
+            target.title
+        );
         if skipped > 0 {
             self.status
                 .push_str(&format!(", skipped {skipped} (exited or PID reused)"));
         }
     }
+}
+
+/// Processes chosen for termination, each with its start time.
+pub struct KillTarget {
+    pub title: String,
+    pub members: Vec<(Pid, u64)>,
+    /// Collapsed child threads shown in the row but not terminated.
+    pub hidden_threads: usize,
+    /// Member names, listed in the prompt for the orphans row.
+    pub names: Option<String>,
 }

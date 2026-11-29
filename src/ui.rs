@@ -104,7 +104,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         ));
     } else if let Some(error) = app.titles.last_error() {
         summary.push(Span::styled(
-            format!("  (T3 title lookup failed: {error})"),
+            format!("  (T3 query failed: {error})"),
             Style::new().yellow(),
         ));
     }
@@ -246,17 +246,23 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
 
     draw_detail(frame, app, detail_area);
 
-    let footer = if app.confirm_kill {
-        let (title, count) = app
-            .selected_agent()
-            .map(|agent| (agent.title.clone(), agent.members.len()))
-            .unwrap_or_default();
-        Line::styled(
-            format!(
-                " Terminate “{title}” and its {count} processes with SIGTERM? y = yes, any other key = no"
-            ),
-            Style::new().white().on_red().bold(),
-        )
+    let footer = if let Some(target) = &app.kill {
+        let mut prompt = format!(
+            " Terminate “{}” and its {} processes",
+            target.title,
+            target.members.len()
+        );
+        if let Some(names) = &target.names {
+            prompt.push_str(&format!(" ({names})"));
+        }
+        if target.hidden_threads > 0 {
+            prompt.push_str(&format!(
+                ", not its {} collapsed child threads,",
+                target.hidden_threads
+            ));
+        }
+        prompt.push_str(" with SIGTERM? y = yes, any other key = no");
+        Line::styled(prompt, Style::new().white().on_red().bold())
     } else if app.editing_search {
         let mut line = vec![
             Span::styled(" /", Style::new().cyan().bold()),

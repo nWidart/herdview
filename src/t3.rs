@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 
@@ -88,10 +89,13 @@ fn thread_status(
     }
 }
 
+/// T3 renames a thread after its first message, so cached info expires.
+const CACHE_TTL: Duration = Duration::from_secs(30);
+
 pub struct Titles {
     conn: Option<Connection>,
-    cache: HashMap<String, ThreadInfo>,
-    /// The most recent query error. Cleared by the next query that succeeds.
+    cache: HashMap<String, (Instant, ThreadInfo)>,
+    /// The latest query error in this refresh. Cleared by `begin_refresh`.
     last_error: Option<String>,
 }
 
@@ -105,18 +109,30 @@ fn db_path() -> Option<PathBuf> {
 
 impl Titles {
     pub fn open() -> Self {
-        let conn = db_path().and_then(|path| {
+        let mut titles = Self {
+            conn: None,
+            cache: HashMap::new(),
+            last_error: None,
+        };
+        titles.begin_refresh();
+        titles
+    }
+
+    /// Starts a refresh: clears the previous refresh's error and opens the
+    /// DB if it is not open yet, so a T3 started after agent-top is picked
+    /// up later.
+    pub fn begin_refresh(&mut self) {
+        self.last_error = None;
+        if self.conn.is_some() {
+            return;
+        }
+        self.conn = db_path().and_then(|path| {
             Connection::open_with_flags(
                 path,
                 OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
             )
             .ok()
         });
-        Self {
-            conn,
-            cache: HashMap::new(),
-            last_error: None,
-        }
     }
 
     pub fn available(&self) -> bool {
@@ -127,10 +143,13 @@ impl Titles {
         self.last_error.as_deref()
     }
 
-    /// Returns the thread's titles. Misses are not cached, so a thread
-    /// created after startup resolves on a later refresh.
+    /// Returns the thread's titles. Hits are re-read after `CACHE_TTL`, and
+    /// misses are not cached, so a thread created after startup resolves on
+    /// a later refresh.
     pub fn lookup(&mut self, thread_id: &str) -> Option<ThreadInfo> {
-        if let Some(info) = self.cache.get(thread_id) {
+        if let Some((read_at, info)) = self.cache.get(thread_id)
+            && read_at.elapsed() < CACHE_TTL
+        {
             return Some(info.clone());
         }
         let result = self
@@ -163,16 +182,14 @@ impl Titles {
             )
             .optional();
         let info = match result {
-            Ok(info) => {
-                self.last_error = None;
-                info?
-            }
+            Ok(info) => info?,
             Err(error) => {
                 self.last_error = Some(error.to_string());
                 return None;
             }
         };
-        self.cache.insert(thread_id.to_owned(), info.clone());
+        self.cache
+            .insert(thread_id.to_owned(), (Instant::now(), info.clone()));
         Some(info)
     }
 

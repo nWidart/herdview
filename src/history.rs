@@ -13,7 +13,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use rusqlite::{Connection, params};
 
 use crate::agents::Agent;
-use crate::report::{fmt_mem, key_string};
+use crate::report::{agent_key, fmt_mem};
 
 const BUCKET: u64 = 30;
 
@@ -100,7 +100,7 @@ impl HistoryLog {
         for agent in agents {
             let bucket = self
                 .pending
-                .entry(key_string(&agent.key))
+                .entry(agent_key(agent))
                 .or_insert_with(|| Bucket {
                     title: String::new(),
                     project: String::new(),
@@ -167,11 +167,16 @@ pub struct Usage {
 }
 
 pub fn usage(conn: &Connection, since: u64) -> rusqlite::Result<Vec<Usage>> {
-    // With MAX(mem), SQLite takes the bare `title` and `project` from the
-    // peak-memory row.
+    // Titles change (T3 renames a thread after its first message), so take
+    // the latest title and project in the window.
     let mut query = conn.prepare(
-        "SELECT title, project, MAX(mem), AVG(cpu), MAX(cpu), MIN(ts), MAX(ts)
-         FROM samples WHERE ts >= ?1 GROUP BY key",
+        "SELECT
+            (SELECT l.title FROM samples l WHERE l.key = s.key AND l.ts >= ?1
+             ORDER BY l.ts DESC LIMIT 1),
+            (SELECT l.project FROM samples l WHERE l.key = s.key AND l.ts >= ?1
+             ORDER BY l.ts DESC LIMIT 1),
+            MAX(mem), AVG(cpu), MAX(cpu), MIN(ts), MAX(ts)
+         FROM samples s WHERE ts >= ?1 GROUP BY key",
     )?;
     query
         .query_map([since as i64], |row| {
@@ -202,7 +207,10 @@ pub fn parse_duration(text: &str) -> Result<Duration, String> {
     let value: u64 = number
         .parse()
         .map_err(|_| format!("expected a number and s, m, h or d, got {text:?}"))?;
-    Ok(Duration::from_secs(value * scale))
+    let secs = value
+        .checked_mul(scale)
+        .ok_or_else(|| format!("duration {text:?} is too long"))?;
+    Ok(Duration::from_secs(secs))
 }
 
 fn fmt_span(secs: u64) -> String {
@@ -375,5 +383,34 @@ mod tests {
         assert!(parse_duration("8").is_err());
         assert!(parse_duration("h").is_err());
         assert!(parse_duration("").is_err());
+        assert!(parse_duration("999999999999999d").is_err());
+    }
+
+    #[test]
+    fn usage_takes_latest_title_not_peak_row() {
+        let mut log = memory_log();
+        let mut early = agent("a", 1.0, 900, 1);
+        early.title = "first message".to_owned();
+        let mut late = agent("a", 50.0, 100, 1);
+        late.title = "Renamed thread".to_owned();
+        log.record(100, &[early]).unwrap();
+        log.flush(100).unwrap();
+        log.record(200, &[late]).unwrap();
+        log.flush(200).unwrap();
+        let rows = usage(&log.conn, 0).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].title, "Renamed thread");
+        assert_eq!(rows[0].peak_mem, 900);
+    }
+
+    #[test]
+    fn pid_keys_include_start_time() {
+        let mut first = agent("x", 0.0, 0, 1);
+        first.key = AgentKey::Pid(7);
+        first.members[0].start_time = 100;
+        let mut reused = agent("x", 0.0, 0, 1);
+        reused.key = AgentKey::Pid(7);
+        reused.members[0].start_time = 200;
+        assert_ne!(agent_key(&first), agent_key(&reused));
     }
 }

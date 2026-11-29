@@ -18,6 +18,15 @@ pub fn key_string(key: &AgentKey) -> String {
     }
 }
 
+/// The agent's key as text. A `pid:` key adds the root's start time, so a
+/// reused PID over a long log window does not merge two agents.
+pub fn agent_key(agent: &Agent) -> String {
+    match (&agent.key, agent.members.first()) {
+        (AgentKey::Pid(pid), Some(root)) => format!("pid:{pid}@{}", root.start_time),
+        (key, _) => key_string(key),
+    }
+}
+
 #[derive(Serialize)]
 pub struct AgentView<'a> {
     pub key: String,
@@ -77,7 +86,7 @@ pub fn views(agents: &[Agent]) -> Vec<AgentView<'_>> {
     agents
         .iter()
         .map(|agent| AgentView {
-            key: key_string(&agent.key),
+            key: agent_key(agent),
             kind: agent.kind,
             title: &agent.title,
             status: agent.status.map(ThreadStatus::label),
