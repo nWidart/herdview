@@ -5,7 +5,7 @@ A terminal UI that shows live CPU and memory per coding agent on macOS.
 Every top-level `claude` or `codex` process counts as one agent. All of its
 descendants (MCP servers, shells, `cargo`, `rustc`, nested agents) are added
 to that agent's row. Claude agents are named from Claude Code's session files.
-When [ai-ledger](#ai-ledger) runs, each row also shows the session's cost,
+When [ai-ledger](#ai-ledger) runs, each row also shows the session's
 context use and transcript state. Agents started by T3 Code are also labelled
 from T3's local database.
 
@@ -38,17 +38,16 @@ The screen refreshes every 2 seconds.
   `(ai-ledger not running)` when ai-ledger does not answer.
 - **Gauges:** system CPU and memory.
 - **Agents table:** one row per agent, with its title, state, project, agent
-  and model, process count, CPU, memory, cost, context and age.
+  and model, process count, CPU, memory, context and age.
   - **Thread:** the session file's name, else ai-ledger's title, else the T3
     thread title, else `(outside T3) <folder>` or `(ChatGPT app) <folder>`.
   - **State:** ai-ledger's transcript state (`thinking`, `tool <name>`,
     `wait <tool>` for a likely approval wait, `you` for the user's turn,
     `idle`), else the session file's `busy` or `idle`, else the T3 status.
   - **Project:** ai-ledger's project, else the T3 project, else the folder.
-  - **Cost** and **Ctx:** the session's cost so far and its context as a
-    percentage of the model's window, from ai-ledger. Both columns are
-    hidden when ai-ledger knows none of the agents, and grey when its last
-    three polls failed.
+  - **Ctx:** the session's context as a percentage of the model's window,
+    from ai-ledger. The column is hidden when ai-ledger knows none of the
+    agents, and grey when its last three polls failed.
   - **Age:** from ai-ledger's first transcript line, else the T3 thread's
     creation, else the session start, else the process start.
   - Child sessions and threads, such as subagents and delegates, are nested

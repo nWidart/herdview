@@ -154,7 +154,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         mem_area,
     );
 
-    // Cost and Ctx show only when ai-ledger knows at least one agent.
+    // Ctx shows only when ai-ledger knows at least one agent.
     let ledger_columns = app.agents.iter().any(|agent| agent.ledger.is_some());
     let mut header = vec![
         "Thread", "State", "Project", "Agent", "Procs", "CPU%", "Memory",
@@ -169,8 +169,8 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         Constraint::Length(8),
     ];
     if ledger_columns {
-        header.extend(["   Cost", " Ctx"]);
-        widths.extend([Constraint::Length(8), Constraint::Length(4)]);
+        header.push(" Ctx");
+        widths.push(Constraint::Length(4));
     }
     header.push("Age");
     widths.push(Constraint::Length(7));
@@ -239,14 +239,11 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             Cell::from(Text::from(fmt_mem(mem)).right_aligned()),
         ];
         if ledger_columns {
-            let ledger = agent.ledger.as_ref();
-            let cost = ledger
-                .and_then(|l| l.cost)
-                .map_or_else(String::new, |cost| format!("${cost:.2}"));
-            let ctx = ledger
+            let ctx = agent
+                .ledger
+                .as_ref()
                 .and_then(|l| l.context_percent())
                 .map_or_else(String::new, |percent| format!("{percent}%"));
-            cells.push(Cell::from(Text::from(cost).right_aligned()).style(ledger_style));
             cells.push(Cell::from(Text::from(ctx).right_aligned()).style(ledger_style));
         }
         cells.push(Cell::from(
