@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::time::Duration;
 
+use ratatui::layout::{Position, Rect};
 use ratatui::widgets::TableState;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, Signal, System, UpdateKind};
 
@@ -97,6 +98,13 @@ pub struct App {
     pub matches: Vec<Option<AgentMatch>>,
     /// The visible table rows, in display order.
     pub view: Vec<ViewRow>,
+    /// Where the last draw put the agent table, for mouse clicks and scrolls.
+    pub table_area: Rect,
+    /// Where the last draw put the process tree.
+    pub tree_area: Rect,
+    /// The process tree's first shown row, and the agent it belongs to, so
+    /// selecting another agent starts at the top.
+    pub tree_scroll: (Option<AgentKey>, usize),
 }
 
 fn refresh_kind() -> ProcessRefreshKind {
@@ -159,6 +167,9 @@ impl App {
             follow_top: false,
             matches: Vec::new(),
             view: Vec::new(),
+            table_area: Rect::default(),
+            tree_area: Rect::default(),
+            tree_scroll: (None, 0),
         }
     }
 
@@ -286,6 +297,43 @@ impl App {
         let index = (current + delta).clamp(0, self.view.len() as isize - 1) as usize;
         self.table.select(Some(index));
         self.selected = Some(self.agents[self.view[index].agent].key.clone());
+    }
+
+    /// The wheel moves the selection over the agent table and scrolls the
+    /// process tree over the tree. The draw clamps the tree's scroll.
+    pub fn scroll(&mut self, column: u16, row: u16, lines: isize) {
+        let at = Position::new(column, row);
+        if self.table_area.contains(at) {
+            self.move_selection(lines.signum());
+        } else if self.tree_area.contains(at) {
+            self.tree_scroll.1 = self.tree_scroll.1.saturating_add_signed(lines * 3);
+        }
+    }
+
+    /// A click on an agent row selects it. A click on its `▸` or `▾`
+    /// also folds or unfolds its child threads.
+    pub fn click(&mut self, column: u16, row: u16) {
+        let area = self.table_area;
+        // Rows start below the top border and the header, and end above
+        // the bottom border.
+        if !area.contains(Position::new(column, row)) || row + 1 >= area.bottom() {
+            return;
+        }
+        let Some(line) = row.checked_sub(area.y + 2) else {
+            return;
+        };
+        let index = self.table.offset() + usize::from(line);
+        let Some(clicked) = self.view.get(index) else {
+            return;
+        };
+        // The marker follows the border, the selection bar and the indent.
+        let marker = area.x + 2 + 2 * clicked.depth as u16;
+        let on_marker = clicked.has_children && (marker..marker + 2).contains(&column);
+        let current = self.table.selected().unwrap_or(0) as isize;
+        self.move_selection(index as isize - current);
+        if on_marker {
+            self.toggle_collapsed();
+        }
     }
 
     pub fn toggle_follow_top(&mut self) {

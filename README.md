@@ -48,6 +48,17 @@ Notes:
 | `Esc` | Clear the search, then the filter, then quit |
 | `q` | Quit |
 
+## Mouse
+
+| Action | Effect |
+| --- | --- |
+| Click an agent row | Select it |
+| Click `▸` / `▾` | Collapse or expand delegated sessions |
+| Wheel over the agent list | Move the selection |
+| Wheel over the process list | Scroll the processes |
+
+herdview captures the mouse, so select text with Option-drag on macOS or Shift-drag in most other terminals.
+
 ## Scripting
 
 ```sh

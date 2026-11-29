@@ -5,7 +5,9 @@ use std::collections::VecDeque;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use ratatui::prelude::*;
-use ratatui::widgets::{Block, BorderType, Cell, HighlightSpacing, Paragraph, Row, Table};
+use ratatui::widgets::{
+    Block, BorderType, Cell, HighlightSpacing, Paragraph, Row, Table, TableState,
+};
 
 use crate::agents::{AgentKey, Member};
 use crate::app::App;
@@ -567,8 +569,15 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         .highlight_spacing(HighlightSpacing::Always)
         .block(block);
     frame.render_stateful_widget(table, table_area, &mut app.table);
+    app.table_area = table_area;
 
-    draw_detail(frame, app, detail_area);
+    // Another agent's process tree starts at its top.
+    if app.tree_scroll.0 != app.selected {
+        app.tree_scroll = (app.selected.clone(), 0);
+    }
+    let (tree_area, scroll) = draw_detail(frame, app, detail_area, app.tree_scroll.1);
+    app.tree_area = tree_area;
+    app.tree_scroll.1 = scroll;
 
     if let Some(target) = &app.kill {
         let mut prompt = format!(
@@ -648,7 +657,9 @@ fn ledger_strip(ledger: &crate::ledger::Session) -> Vec<Line<'static>> {
     strip
 }
 
-fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
+/// Draws the process tree from row `scroll` and the graphs. Returns the
+/// tree's area and its scroll, kept within the rows.
+fn draw_detail(frame: &mut Frame, app: &App, area: Rect, scroll: usize) -> (Rect, usize) {
     let Some(agent) = app.selected_agent() else {
         frame.render_widget(
             Paragraph::new(" No claude or codex processes running.")
@@ -656,7 +667,7 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
                 .block(panel(heading("processes"))),
             area,
         );
-        return;
+        return (Rect::default(), 0);
     };
     let [tree_area, charts_area] =
         Layout::horizontal([Constraint::Percentage(55), Constraint::Percentage(45)]).areas(area);
@@ -673,6 +684,9 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
         (0..agent.members.len()).collect()
     };
     let members: Vec<&Member> = shown.iter().map(|&i| &agent.members[i]).collect();
+    // Rows fit inside the borders, below the header.
+    let visible = usize::from(tree_area.height.saturating_sub(3));
+    let scroll = scroll.min(shown.len().saturating_sub(visible));
     let guides = guides(&members);
     let rows = shown.iter().zip(guides).map(|(&i, guide)| {
         let member = &agent.members[i];
@@ -708,6 +722,20 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
             block = block.title_bottom(label);
         }
     }
+    if shown.len() > visible {
+        block = block.title_bottom(
+            Line::styled(
+                format!(
+                    " {}-{}/{} ",
+                    scroll + 1,
+                    (scroll + visible).min(shown.len()),
+                    shown.len()
+                ),
+                fg(theme::title()),
+            )
+            .right_aligned(),
+        );
+    }
     let tree = Table::new(
         rows,
         [
@@ -719,13 +747,17 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
     )
     .header(Row::new(["Process", "PID", "CPU%", "Memory"]).style(fg(theme::title()).bold()))
     .block(block);
-    frame.render_widget(tree, tree_area);
+    frame.render_stateful_widget(
+        tree,
+        tree_area,
+        &mut TableState::default().with_offset(scroll),
+    );
 
     let [cpu_area, mem_area] =
         Layout::vertical([Constraint::Percentage(50), Constraint::Percentage(50)])
             .areas(charts_area);
     let Some(history) = app.history.get(&agent.key) else {
-        return;
+        return (tree_area, scroll);
     };
     let columns = charts_area.width.saturating_sub(2) as usize;
     let cpu = tail(&history.cpu, columns);
@@ -801,6 +833,7 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
         (mem_peak - floor).max(1),
         theme::cool,
     );
+    (tree_area, scroll)
 }
 
 #[cfg(test)]
@@ -1169,6 +1202,49 @@ mod tests {
             let mut terminal = Terminal::new(TestBackend::new(width, height)).expect("terminal");
             terminal.draw(|frame| draw(frame, &mut app)).expect("draw");
         }
+    }
+
+    fn find(buffer: &Buffer, symbol: &str) -> (u16, u16) {
+        let area = buffer.area;
+        (0..area.height)
+            .flat_map(|y| (0..area.width).map(move |x| (x, y)))
+            .find(|&(x, y)| buffer[(x, y)].symbol() == symbol)
+            .expect("symbol on screen")
+    }
+
+    #[test]
+    fn clicks_select_rows_and_fold_markers() {
+        let mut app = demo_app();
+        let mut terminal = Terminal::new(TestBackend::new(124, 26)).expect("terminal");
+        terminal.draw(|frame| draw(frame, &mut app)).expect("draw");
+        let (x, y) = find(terminal.backend().buffer(), "▾");
+
+        app.click(x + 20, y + 1);
+        assert_eq!(app.table.selected(), Some(1));
+        assert!(app.collapsed.is_empty());
+
+        app.click(x, y);
+        assert_eq!(app.table.selected(), Some(0));
+        assert_eq!(app.collapsed.len(), 1);
+    }
+
+    #[test]
+    fn wheel_scrolls_the_panel_under_the_pointer() {
+        let mut app = demo_app();
+        let mut terminal = Terminal::new(TestBackend::new(124, 20)).expect("terminal");
+        terminal.draw(|frame| draw(frame, &mut app)).expect("draw");
+        let tree = app.tree_area;
+        app.scroll(tree.x + 2, tree.y + 2, 10);
+        terminal.draw(|frame| draw(frame, &mut app)).expect("draw");
+        // The scroll stops once the last of the six processes shows.
+        let visible = usize::from(tree.height - 3);
+        assert!(visible < 6);
+        assert_eq!(app.tree_scroll.1, 6 - visible);
+        assert_eq!(app.table.selected(), Some(0));
+
+        let table = app.table_area;
+        app.scroll(table.x + 2, table.y + 2, 1);
+        assert_eq!(app.table.selected(), Some(1));
     }
 
     /// Writes `docs/screenshot.svg` from made-up agents, for the README.
