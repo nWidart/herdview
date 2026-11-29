@@ -27,7 +27,7 @@ curl --proto '=https' --tlsv1.2 -LsSf https://github.com/nWidart/herdview/releas
 
 Prebuilt binaries for Apple Silicon, Intel Macs and Linux (x86_64, arm64) are on the [releases page](https://github.com/nWidart/herdview/releases).
 
-From source, with Rust 1.88 or later:
+From source, with Rust 1.95 or later:
 
 ```sh
 cargo install --git https://github.com/nWidart/herdview
@@ -140,20 +140,23 @@ The screenshot uses made-up agents.
 
 ### CI
 
-Every pull request and every push to `main` runs `cargo fmt --check`, then `cargo clippy` and `cargo test` on macOS and Linux. It also checks that the code builds with Rust 1.88.
+Every pull request and every push to `main` runs `cargo fmt --check`, then `cargo clippy` and `cargo test` on macOS and Linux. It also checks that the code builds with Rust 1.95.
 
 ### Releasing
 
-Releases come from the commit messages, which follow [Conventional Commits](https://www.conventionalcommits.org).
+Releases run on demand. Merging to `main` releases nothing.
 
-1. After each push to `main`, [release-plz](https://release-plz.dev) opens or updates a release pull request. It bumps `version` in `Cargo.toml` and adds the changes to `CHANGELOG.md`. A `feat` commit bumps the minor version, a `fix` commit bumps the patch version.
-2. Merge the release pull request.
-3. release-plz tags the new version and starts the release workflow.
-4. [dist](https://github.com/axodotdev/cargo-dist) builds the binaries, creates the GitHub release and updates the formula in [nWidart/homebrew-tap](https://github.com/nWidart/homebrew-tap).
+```sh
+gh workflow run cut-release.yml
+```
 
-GitHub does not run CI on a pull request that a workflow opens. To run it on the release pull request, close and reopen that pull request.
+Or run **Cut release** from the Actions tab.
 
-To release a tag by hand:
+1. [release-plz](https://release-plz.dev) reads the [Conventional Commits](https://www.conventionalcommits.org) since the last tag. It bumps `version` in `Cargo.toml` and updates `CHANGELOG.md`. A `feat` commit bumps the minor version, a `fix` commit bumps the patch version.
+2. The workflow pushes a `chore: release vX.Y.Z` commit and the `vX.Y.Z` tag to `main`.
+3. [dist](https://github.com/axodotdev/cargo-dist) builds the binaries, creates the GitHub release and updates the formula in [nWidart/homebrew-tap](https://github.com/nWidart/homebrew-tap).
+
+To rebuild an existing tag:
 
 ```sh
 gh workflow run release.yml --ref v0.2.0 -f tag=v0.2.0

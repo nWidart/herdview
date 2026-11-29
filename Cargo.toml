@@ -2,7 +2,7 @@
 name = "herdview"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.95"
 description = "Live CPU and memory per coding agent, in your terminal"
 license = "MIT"
 repository = "https://github.com/nWidart/herdview"

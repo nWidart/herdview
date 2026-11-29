@@ -1,8 +1,7 @@
 [workspace]
 # herdview is not on crates.io. Read past versions from the git tags.
 git_only = true
-publish = false
-# release-plz creates the tag. dist creates the GitHub release.
-git_tag_enable = true
-git_release_enable = false
 git_tag_name = "v{{ version }}"
+publish = false
+# Before 1.0, a `feat` commit bumps the minor version, not the patch version.
+features_always_increment_minor = true
