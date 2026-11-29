@@ -78,11 +78,11 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     ])
     .areas(frame.area());
 
-    let cores = app.sys.cpus().len().max(1);
+    let cores = app.machine.cores.max(1);
     let agent_cpu: f32 = app.agents.iter().map(|agent| agent.cpu).sum();
     let agent_mem: u64 = app.agents.iter().map(|agent| agent.mem).sum();
     let agent_procs: usize = app.agents.iter().map(|agent| agent.members.len()).sum();
-    let total_mem = app.sys.total_memory().max(1);
+    let total_mem = app.machine.total_mem.max(1);
     let mut summary = vec![
         Span::styled(" herdview ", Style::new().black().on_cyan().bold()),
         Span::raw(format!(
@@ -120,7 +120,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
             .spacing(2)
             .areas(gauges_area);
-    let global_cpu = app.sys.global_cpu_usage();
+    let global_cpu = app.machine.cpu;
     frame.render_widget(
         Gauge::default()
             .gauge_style(Style::new().green())
@@ -128,7 +128,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             .label(format!("system CPU {global_cpu:.0}%")),
         cpu_area,
     );
-    let used_mem = app.sys.used_memory();
+    let used_mem = app.machine.used_mem;
     frame.render_widget(
         Gauge::default()
             .gauge_style(Style::new().blue())
@@ -436,4 +436,377 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
             ))),
         mem_area,
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use std::fmt::Write as _;
+
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use ratatui::buffer::Buffer;
+
+    use super::*;
+    use crate::agents::{self, Identity};
+    use crate::app::{History, Machine};
+    use crate::ledger::{Session, State};
+    use crate::sample::Proc;
+    use crate::sessions::SessionFile;
+
+    const GIB: u64 = 1024 * 1024 * 1024;
+    const MIB: u64 = 1024 * 1024;
+
+    fn now() -> u64 {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.as_secs())
+    }
+
+    fn proc(pid: u32, parent: Option<u32>, cmd: &str, cpu: f32, mem: u64) -> Proc {
+        let cmd: Vec<String> = cmd.split(' ').map(str::to_owned).collect();
+        Proc {
+            pid,
+            parent,
+            name: cmd[0].rsplit('/').next().unwrap_or_default().to_owned(),
+            cmd,
+            cwd: Some("/Users/me/code/orbit".to_owned()),
+            cpu,
+            mem,
+            start_time: now() - 3_600,
+            ..Proc::default()
+        }
+    }
+
+    struct Fake {
+        title: &'static str,
+        project: &'static str,
+        state: (&'static str, Option<&'static str>),
+        context: u64,
+        parent: Option<&'static str>,
+        age_mins: u64,
+    }
+
+    /// Made-up agents: two projects, a delegated review, a busy build.
+    fn demo_app() -> App {
+        let procs = vec![
+            proc(
+                4101,
+                Some(1),
+                "claude --model claude-opus-5-5",
+                6.2,
+                412 * MIB,
+            ),
+            proc(4130, Some(4101), "node mcp-server-github", 0.4, 96 * MIB),
+            proc(4188, Some(4101), "zsh -c cargo build", 0.0, 4 * MIB),
+            proc(4190, Some(4188), "cargo build", 2.1, 88 * MIB),
+            proc(
+                4231,
+                Some(4190),
+                "rustc --crate-name orbit",
+                182.4,
+                1_310 * MIB,
+            ),
+            proc(
+                4232,
+                Some(4190),
+                "rustc --crate-name orbit_api",
+                97.8,
+                760 * MIB,
+            ),
+            proc(
+                5020,
+                Some(1),
+                "claude --model claude-sonnet-5-5",
+                3.1,
+                298 * MIB,
+            ),
+            proc(5044, Some(5020), "rg TODO src", 11.5, 22 * MIB),
+            proc(
+                6311,
+                Some(1),
+                "claude --model claude-opus-5-5",
+                1.2,
+                356 * MIB,
+            ),
+            proc(6340, Some(6311), "node vitest run", 64.0, 540 * MIB),
+            proc(
+                6342,
+                Some(6311),
+                "node mcp-server-playwright",
+                0.8,
+                120 * MIB,
+            ),
+            proc(7002, Some(1), "codex", 0.6, 64 * MIB),
+            proc(
+                7801,
+                Some(1),
+                "claude --model claude-haiku-5-5",
+                0.1,
+                180 * MIB,
+            ),
+        ];
+        let fakes: HashMap<u32, (&str, Fake)> = HashMap::from([
+            (
+                4101,
+                (
+                    "s1",
+                    Fake {
+                        title: "Add rate limiting to the API",
+                        project: "orbit",
+                        state: ("tool", Some("Bash")),
+                        context: 61,
+                        parent: None,
+                        age_mins: 95,
+                    },
+                ),
+            ),
+            (
+                5020,
+                (
+                    "s2",
+                    Fake {
+                        title: "Review the rate limiter",
+                        project: "orbit",
+                        state: ("thinking", None),
+                        context: 22,
+                        parent: Some("s1"),
+                        age_mins: 12,
+                    },
+                ),
+            ),
+            (
+                6311,
+                (
+                    "s3",
+                    Fake {
+                        title: "Fix flaky checkout test",
+                        project: "webshop",
+                        state: ("wait", Some("Edit")),
+                        context: 38,
+                        parent: None,
+                        age_mins: 41,
+                    },
+                ),
+            ),
+            (
+                7801,
+                (
+                    "s4",
+                    Fake {
+                        title: "Draft release notes",
+                        project: "docs-site",
+                        state: ("you", None),
+                        context: 9,
+                        parent: None,
+                        age_mins: 230,
+                    },
+                ),
+            ),
+        ]);
+        let mut agents = agents::collect(&procs, |process| {
+            let Some((id, fake)) = fakes.get(&process.pid) else {
+                return Identity::default();
+            };
+            let started = now() - fake.age_mins * 60;
+            Identity {
+                session: Some(SessionFile {
+                    session_id: (*id).to_owned(),
+                    name: Some(fake.title.to_owned()),
+                    started_at: Some(started),
+                    ..SessionFile::default()
+                }),
+                ledger: Some(Session {
+                    session_id: (*id).to_owned(),
+                    project: Some(fake.project.to_owned()),
+                    state: Some(State {
+                        kind: Some(fake.state.0.to_owned()),
+                        tool: fake.state.1.map(str::to_owned),
+                    }),
+                    window: Some(200_000),
+                    context: Some(fake.context * 2_000),
+                    requests: Some(fake.age_mins * 3),
+                    cache_read: Some(0.91),
+                    errors: Some(0),
+                    parent_session: fake.parent.map(str::to_owned),
+                    ..Session::default()
+                }),
+            }
+        });
+        // The codex agent has no session file: it is named from its folder.
+        for agent in &mut agents {
+            if agent.kind == "codex" {
+                agent.project = "webshop".to_owned();
+                agent.title = "(outside T3) webshop".to_owned();
+            }
+        }
+
+        let history = agents
+            .iter()
+            .map(|agent| {
+                let mut history = History::default();
+                for i in 0..300u64 {
+                    let wave = ((i as f64) / 9.0).sin().abs() * 0.6 + 0.4;
+                    let ramp = (i as f64 / 300.0).min(1.0);
+                    history
+                        .cpu
+                        .push_back((f64::from(agent.cpu) * wave * ramp) as u64);
+                    history.mem_mib.push_back(
+                        ((agent.mem / MIB) as f64 * (0.5 + 0.35 * ramp + 0.15 * wave)) as u64,
+                    );
+                }
+                (agent.key.clone(), history)
+            })
+            .collect();
+        App::fixed(
+            agents,
+            history,
+            Machine {
+                cores: 12,
+                cpu: 41.0,
+                used_mem: 23 * GIB,
+                total_mem: 36 * GIB,
+            },
+        )
+    }
+
+    fn hex(color: Color, fallback: &'static str) -> &'static str {
+        match color {
+            Color::Black => "#0d1117",
+            Color::Red | Color::LightRed => "#ff7b72",
+            Color::Green | Color::LightGreen => "#3fb950",
+            Color::Yellow | Color::LightYellow => "#d29922",
+            Color::Blue | Color::LightBlue => "#58a6ff",
+            Color::Magenta | Color::LightMagenta => "#bc8cff",
+            Color::Cyan | Color::LightCyan => "#39c5cf",
+            Color::Gray => "#b1bac4",
+            Color::DarkGray => "#6e7681",
+            Color::White => "#f0f6fc",
+            _ => fallback,
+        }
+    }
+
+    fn escape(text: &str) -> String {
+        text.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    }
+
+    /// An open SVG element for a lower block (`▁` to `█`) or a vertical
+    /// line, else `None`.
+    fn shape(symbol: &str, left: f64, top: f64, w: f64, h: f64) -> Option<String> {
+        let c = symbol.chars().next()?;
+        if c == '│' {
+            return Some(format!(
+                "<rect x=\"{:.1}\" y=\"{top}\" width=\"1.2\" height=\"{h}\"",
+                left + w / 2.0 - 0.6
+            ));
+        }
+        let eighths = match c {
+            '▁'..='█' => f64::from(c as u32 - '▁' as u32 + 1),
+            _ => return None,
+        };
+        let height = h * eighths / 8.0;
+        Some(format!(
+            "<rect x=\"{left:.1}\" y=\"{:.1}\" width=\"{w}\" height=\"{height:.1}\"",
+            top + h - height
+        ))
+    }
+
+    /// Draws the buffer as an SVG: one background rect and one text run per
+    /// stretch of cells with the same style.
+    fn to_svg(buffer: &Buffer) -> String {
+        const FG: &str = "#c9d1d9";
+        const BG: &str = "#0d1117";
+        const W: f64 = 8.4;
+        const H: f64 = 18.0;
+        let area = buffer.area;
+        let mut svg = format!(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\" \
+             font-family=\"SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace\" font-size=\"14\" text-rendering=\"geometricPrecision\">\n\
+             <rect width=\"100%\" height=\"100%\" rx=\"8\" fill=\"{BG}\"/>\n",
+            w = f64::from(area.width) * W + 24.0,
+            h = f64::from(area.height) * H + 24.0,
+        );
+        for y in 0..area.height {
+            let top = 12.0 + f64::from(y) * H;
+            let mut x = 0;
+            while x < area.width {
+                let cell = &buffer[(x, y)];
+                let (mut fg, mut bg) = (hex(cell.fg, FG), hex(cell.bg, BG));
+                if cell.modifier.contains(Modifier::REVERSED) {
+                    (fg, bg) = (bg, fg);
+                }
+                let left = 12.0 + f64::from(x) * W;
+                // Block and vertical line glyphs leave gaps between lines in
+                // most fonts, so draw them as shapes.
+                if let Some(shape) = shape(cell.symbol(), left, top, W, H) {
+                    if bg != BG {
+                        let _ = writeln!(
+                            svg,
+                            "<rect x=\"{left:.1}\" y=\"{top}\" width=\"{W}\" height=\"{H}\" fill=\"{bg}\"/>"
+                        );
+                    }
+                    let _ = writeln!(
+                        svg,
+                        "{shape} fill=\"{fg}\" shape-rendering=\"crispEdges\"/>"
+                    );
+                    x += 1;
+                    continue;
+                }
+                let style = (cell.fg, cell.bg, cell.modifier);
+                let start = x;
+                let mut text = String::new();
+                while x < area.width {
+                    let next = &buffer[(x, y)];
+                    if (next.fg, next.bg, next.modifier) != style
+                        || shape(next.symbol(), 0.0, 0.0, W, H).is_some()
+                    {
+                        break;
+                    }
+                    text.push_str(next.symbol());
+                    x += 1;
+                }
+                let width = f64::from(x - start) * W;
+                if bg != BG {
+                    let _ = writeln!(
+                        svg,
+                        "<rect x=\"{left:.1}\" y=\"{top}\" width=\"{width:.1}\" height=\"{H}\" fill=\"{bg}\"/>"
+                    );
+                }
+                if text.trim().is_empty() {
+                    continue;
+                }
+                let mut attrs = format!("fill=\"{fg}\"");
+                if cell.modifier.contains(Modifier::BOLD) {
+                    attrs.push_str(" font-weight=\"bold\"");
+                }
+                if cell.modifier.contains(Modifier::UNDERLINED) {
+                    attrs.push_str(" text-decoration=\"underline\"");
+                }
+                let _ = writeln!(
+                    svg,
+                    "<text x=\"{left:.1}\" y=\"{:.1}\" textLength=\"{width:.1}\" lengthAdjust=\"spacingAndGlyphs\" xml:space=\"preserve\" {attrs}>{}</text>",
+                    top + 13.5,
+                    escape(&text)
+                );
+            }
+        }
+        svg.push_str("</svg>\n");
+        svg
+    }
+
+    /// Writes `docs/screenshot.svg` from made-up agents, for the README.
+    /// Run with `cargo test screenshot -- --ignored`.
+    #[test]
+    #[ignore]
+    fn screenshot() {
+        let mut app = demo_app();
+        let mut terminal = Terminal::new(TestBackend::new(124, 26)).expect("terminal");
+        terminal.draw(|frame| draw(frame, &mut app)).expect("draw");
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/screenshot.svg");
+        std::fs::create_dir_all(std::path::Path::new(path).parent().expect("docs dir"))
+            .expect("mkdir");
+        std::fs::write(path, to_svg(terminal.backend().buffer())).expect("write");
+    }
 }

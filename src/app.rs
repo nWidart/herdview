@@ -46,6 +46,16 @@ impl SortBy {
     }
 }
 
+/// Whole-machine figures from the last refresh, for the summary and gauges.
+#[derive(Clone, Copy, Default)]
+pub struct Machine {
+    pub cores: usize,
+    /// Percent of all cores.
+    pub cpu: f32,
+    pub used_mem: u64,
+    pub total_mem: u64,
+}
+
 #[derive(Default)]
 pub struct History {
     pub cpu: VecDeque<u64>,
@@ -54,6 +64,7 @@ pub struct History {
 
 pub struct App {
     pub sys: System,
+    pub machine: Machine,
     /// Where Claude Code writes its session files.
     sessions_dir: Option<PathBuf>,
     /// `None` with `--no-ledger`.
@@ -105,8 +116,30 @@ impl App {
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, refresh_kind());
         sys.refresh_cpu_usage();
         std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL.max(Duration::from_millis(500)));
-        let mut app = Self {
+        let mut app = Self::blank(sys, ledger);
+        app.refresh();
+        Ok(app)
+    }
+
+    /// An app with fixed agents and no live sampling, for rendering tests.
+    #[cfg(test)]
+    pub fn fixed(
+        agents: Vec<Agent>,
+        history: HashMap<AgentKey, History>,
+        machine: Machine,
+    ) -> Self {
+        let mut app = Self::blank(System::new().expect("sysinfo"), None);
+        app.agents = agents;
+        app.history = history;
+        app.machine = machine;
+        app.sort_agents();
+        app
+    }
+
+    fn blank(sys: System, ledger: Option<Ledger>) -> Self {
+        Self {
             sys,
+            machine: Machine::default(),
             sessions_dir: sessions::default_dir(),
             ledger,
             ledger_state: Snapshot::default(),
@@ -126,9 +159,7 @@ impl App {
             follow_top: false,
             matches: Vec::new(),
             view: Vec::new(),
-        };
-        app.refresh();
-        Ok(app)
+        }
     }
 
     pub fn refresh(&mut self) {
@@ -136,6 +167,12 @@ impl App {
             .refresh_processes_specifics(ProcessesToUpdate::All, true, refresh_kind());
         self.sys.refresh_cpu_usage();
         self.sys.refresh_memory();
+        self.machine = Machine {
+            cores: self.sys.cpus().len(),
+            cpu: self.sys.global_cpu_usage(),
+            used_mem: self.sys.used_memory(),
+            total_mem: self.sys.total_memory(),
+        };
         let procs = sample::snapshot(&self.sys);
         let start_times: HashMap<u32, u64> = procs.iter().map(|p| (p.pid, p.start_time)).collect();
         let session_files = self

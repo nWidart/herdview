@@ -2,6 +2,8 @@
 
 Live CPU and memory per coding agent, in your terminal.
 
+![herdview with made-up agents](docs/screenshot.svg)
+
 - Each top-level `claude` or `codex` process is one agent.
 - Its child processes count toward its row: MCP servers, shells, builds, nested agents.
 - Memory is the physical footprint, as in Activity Monitor.
@@ -107,7 +109,10 @@ herdview --no-ledger                      # never ask
 ```sh
 cargo test
 cargo clippy --all-targets -- -D warnings
+cargo test screenshot -- --ignored   # redraw docs/screenshot.svg
 ```
+
+The screenshot uses made-up agents.
 
 ## License
 
