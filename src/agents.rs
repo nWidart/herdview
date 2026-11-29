@@ -151,6 +151,21 @@ fn arg_value(cmd: &[String], flag: &str) -> Option<String> {
     None
 }
 
+/// The folder name that stands for the agent's project. Inside a worktree
+/// that is the repository, not the worktree's generated folder name:
+/// `~/.t3/worktrees/<repo>/<id>/…` and `<repo>/.claude/worktrees/<name>/…`.
+fn project_folder(path: &str) -> String {
+    if let Some((_, rest)) = path.split_once("/.t3/worktrees/")
+        && let Some(repo) = rest.split('/').next().filter(|repo| !repo.is_empty())
+    {
+        return repo.to_owned();
+    }
+    if let Some((repo_path, _)) = path.split_once("/.claude/worktrees/") {
+        return basename(repo_path);
+    }
+    basename(path)
+}
+
 fn basename(path: &str) -> String {
     Path::new(path)
         .file_name()
@@ -305,7 +320,7 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
         let workdir = arg_value(cmd, "--add-dir")
             .or_else(|| process.cwd.clone())
             .unwrap_or_default();
-        let folder = match basename(&workdir).as_str() {
+        let folder = match project_folder(&workdir).as_str() {
             "" | "/" => "—".to_owned(),
             name => name.to_owned(),
         };
@@ -488,6 +503,23 @@ mod tests {
         let mut unknown = proc(10, None, "claude");
         unknown.cwd = None;
         assert_eq!(one(&[unknown]).project, "—");
+    }
+
+    #[test]
+    fn worktree_folders_name_their_repository() {
+        let cases = [
+            ("/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9-ef088ab1ad", "ai-ledger"),
+            ("/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9/web/src", "ai-ledger"),
+            ("/Users/me/Sites/mortise/.claude/worktrees/website", "mortise"),
+            ("/Users/me/Sites/mortise/.claude/worktrees/website/docs", "mortise"),
+            ("/Users/me/Sites/agent-top", "agent-top"),
+            ("/Users/me/.t3/worktrees/", "worktrees"),
+        ];
+        for (cwd, project) in cases {
+            let mut root = proc(10, None, "claude");
+            root.cwd = Some(cwd.to_owned());
+            assert_eq!(one(&[root]).project, project, "{cwd}");
+        }
     }
 
     #[test]

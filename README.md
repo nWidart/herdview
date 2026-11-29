@@ -47,7 +47,10 @@ The screen refreshes every 2 seconds.
     `wait <tool>` for a likely approval wait, `you` for the user's turn,
     `idle`, `ended`), else the session file's `busy` or `idle`. Without
     either, for example a Codex agent, it is empty.
-  - **Project:** ai-ledger's project, else the folder.
+  - **Project:** ai-ledger's project, else the folder. In a worktree the
+    folder is the repository: `~/.t3/worktrees/<repo>/<id>` and
+    `<repo>/.claude/worktrees/<name>` both show `<repo>`, here and in the
+    `(T3) <folder>` label.
   - **Ctx:** the session's context as a percentage of the model's window,
     from ai-ledger. The column is hidden when ai-ledger knows none of the
     agents, and grey when its last three polls failed.
