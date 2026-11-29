@@ -11,6 +11,7 @@ use crate::t3::ThreadStatus;
 /// Stable text form of a row key, shared by the JSON output and the history log.
 pub fn key_string(key: &AgentKey) -> String {
     match key {
+        AgentKey::Session(id) => format!("session:{id}"),
         AgentKey::Thread(id) => format!("thread:{id}"),
         AgentKey::ThreadPid(id, pid) => format!("thread:{id}:{pid}"),
         AgentKey::Pid(pid) => format!("pid:{pid}"),
@@ -34,8 +35,18 @@ pub struct AgentView<'a> {
     pub title: &'a str,
     pub project: &'a str,
     pub model: &'a str,
+    /// Claude session id from the session file, `null` without one.
+    pub session_id: Option<&'a str>,
     /// T3 thread state, `null` outside T3.
     pub status: Option<&'static str>,
+    /// ai-ledger state, else the session file's busy or idle, else `status`.
+    pub state: Option<String>,
+    /// Cost so far in US dollars, from ai-ledger.
+    pub cost: Option<f64>,
+    /// Tokens in context, from ai-ledger.
+    pub context: Option<u64>,
+    /// Context window in tokens, from ai-ledger.
+    pub window: Option<u64>,
     /// Parent thread id, then the root thread id when it differs.
     pub parent_threads: &'a [String],
     /// Seconds since the Unix epoch.
@@ -89,7 +100,12 @@ pub fn views(agents: &[Agent]) -> Vec<AgentView<'_>> {
             key: agent_key(agent),
             kind: agent.kind,
             title: &agent.title,
+            session_id: agent.session_id.as_deref(),
             status: agent.status.map(ThreadStatus::label),
+            state: agent.state(),
+            cost: agent.ledger.as_ref().and_then(|l| l.cost),
+            context: agent.ledger.as_ref().and_then(|l| l.context),
+            window: agent.ledger.as_ref().and_then(|l| l.window),
             parent_threads: &agent.parent_threads,
             project: &agent.project,
             model: &agent.model,
@@ -176,6 +192,10 @@ mod tests {
                 member(12, 2, "cargo"),
                 member(13, 1, "node"),
             ],
+            thread_id: Some("abc".to_owned()),
+            session_id: None,
+            session_status: None,
+            ledger: None,
             parent_threads: Vec::new(),
             status: None,
         }
@@ -183,8 +203,12 @@ mod tests {
 
     #[test]
     fn key_strings_are_distinct() {
+        assert_eq!(key_string(&AgentKey::Session("s".into())), "session:s");
         assert_eq!(key_string(&AgentKey::Thread("t".into())), "thread:t");
-        assert_eq!(key_string(&AgentKey::ThreadPid("t".into(), 7)), "thread:t:7");
+        assert_eq!(
+            key_string(&AgentKey::ThreadPid("t".into(), 7)),
+            "thread:t:7"
+        );
         assert_eq!(key_string(&AgentKey::Pid(7)), "pid:7");
     }
 
@@ -200,12 +224,36 @@ mod tests {
         assert_eq!(row["since"], 1_700_000_000);
         assert_eq!(row["cpu"], 6.0);
         assert_eq!(row["mem"], 4096);
+        assert!(row["session_id"].is_null() && row["cost"].is_null() && row["context"].is_null());
         let members = row["members"].as_array().unwrap();
         assert_eq!(members.len(), 4);
         assert_eq!(members[2]["name"], "cargo");
         assert_eq!(members[2]["depth"], 2);
         assert_eq!(members[2]["mem"], 1024);
         assert_eq!(members[2]["cpu"], 1.5);
+    }
+
+    #[test]
+    fn json_carries_session_and_ledger_figures() {
+        let mut agent = agent();
+        agent.key = AgentKey::Session("s1".to_owned());
+        agent.session_id = Some("s1".to_owned());
+        agent.session_status = Some("idle".to_owned());
+        agent.ledger = Some(crate::ledger::Session {
+            session_id: "s1".to_owned(),
+            cost: Some(3.2),
+            context: Some(820),
+            window: Some(1_000),
+            ..Default::default()
+        });
+        let value: serde_json::Value = serde_json::from_str(&json(&[agent]).unwrap()).unwrap();
+        let row = &value[0];
+        assert_eq!(row["key"], "session:s1");
+        assert_eq!(row["session_id"], "s1");
+        assert_eq!(row["state"], "idle");
+        assert_eq!(row["cost"], 3.2);
+        assert_eq!(row["context"], 820);
+        assert_eq!(row["window"], 1_000);
     }
 
     #[test]

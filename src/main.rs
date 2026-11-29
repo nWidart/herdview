@@ -1,12 +1,15 @@
-//! agent-top: live CPU and memory per coding agent, grouped by T3 thread.
+//! agent-top: live CPU and memory per coding agent, grouped by Claude session or T3 thread.
 
 mod agents;
 mod app;
 mod filter;
 mod history;
+mod ledger;
 mod report;
 mod sample;
+mod sessions;
 mod t3;
+mod time;
 mod tree;
 mod ui;
 
@@ -16,11 +19,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use clap::Parser;
-use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
+use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 
 use app::App;
 use history::HistoryLog;
+use ledger::Ledger;
 
 const REFRESH: Duration = Duration::from_secs(2);
 const LOG_ERROR: &str = "history log: ";
@@ -50,9 +54,25 @@ struct Cli {
     #[arg(long, value_name = "DURATION", default_value = "8h",
           value_parser = history::parse_duration, requires = "report")]
     since: Duration,
+    /// ai-ledger base URL, for each session's cost, context and state.
+    #[arg(long, value_name = "URL", default_value = ledger::DEFAULT_URL)]
+    ledger: String,
+    /// Do not ask ai-ledger.
+    #[arg(long, conflicts_with = "ledger")]
+    no_ledger: bool,
 }
 
 impl Cli {
+    /// A worker-thread client for the TUI and the logger. `--once` and
+    /// `--json` poll inline instead, once.
+    fn ledger(&self, inline: bool) -> Option<Ledger> {
+        match (self.no_ledger, inline) {
+            (true, _) => None,
+            (false, true) => Some(Ledger::inline(&self.ledger)),
+            (false, false) => Some(Ledger::spawn(&self.ledger)),
+        }
+    }
+
     fn log_path(&self) -> anyhow::Result<PathBuf> {
         match &self.log {
             Some(Some(path)) => Ok(path.clone()),
@@ -79,7 +99,7 @@ fn main() -> anyhow::Result<()> {
     }
     if cli.once || cli.json {
         // App::new takes two samples 500ms apart, so CPU is a real delta.
-        let app = App::new()?;
+        let app = App::new(cli.ledger(true))?;
         if cli.json {
             println!("{}", report::json(&app.agents)?);
         } else {
@@ -91,7 +111,7 @@ fn main() -> anyhow::Result<()> {
         Some(_) => Some(HistoryLog::open(&cli.log_path()?)?),
         None => None,
     };
-    let mut app = App::new()?;
+    let mut app = App::new(cli.ledger(false))?;
     if let Some(log) = log.as_mut() {
         log_refresh(&mut app, log);
     }

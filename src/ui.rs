@@ -10,7 +10,6 @@ use ratatui::widgets::{Block, Cell, Gauge, Paragraph, Row, Sparkline, Table};
 use crate::agents::AgentKey;
 use crate::app::App;
 use crate::filter;
-use crate::t3::ThreadStatus;
 
 fn fmt_mem(bytes: u64) -> String {
     let mib = bytes as f64 / (1024.0 * 1024.0);
@@ -42,15 +41,17 @@ fn cpu_style(cpu: f32) -> Style {
     }
 }
 
-fn status_style(status: ThreadStatus) -> Style {
-    match status {
-        ThreadStatus::Approval | ThreadStatus::Input => Style::new().magenta().bold(),
-        ThreadStatus::Working | ThreadStatus::Starting => Style::new().green(),
-        ThreadStatus::Waiting => Style::new().yellow(),
-        ThreadStatus::Failed => Style::new().red(),
-        ThreadStatus::Idle | ThreadStatus::Settled | ThreadStatus::Archived => {
-            Style::new().dark_gray()
-        }
+/// Styles a state from ai-ledger, the session file or T3 by its first word.
+fn state_style(state: &str) -> Style {
+    match state.split(' ').next().unwrap_or_default() {
+        // ai-ledger's `wait` is a likely approval wait.
+        "approval" | "input" | "wait" => Style::new().magenta().bold(),
+        "thinking" | "tool" | "busy" | "working" | "starting" => Style::new().green(),
+        "waiting" => Style::new().yellow(),
+        "failed" | "error" => Style::new().red(),
+        // ai-ledger's `you` is the user's turn.
+        "idle" | "you" | "ended" | "settled" | "archived" => Style::new().dark_gray(),
+        _ => Style::new(),
     }
 }
 
@@ -108,6 +109,12 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             Style::new().yellow(),
         ));
     }
+    if app.ledger_state.unreachable() {
+        summary.push(Span::styled(
+            "  (ai-ledger not running)",
+            Style::new().dark_gray(),
+        ));
+    }
     let query = app.query();
     if !query.is_empty() {
         summary.push(Span::styled(
@@ -147,19 +154,31 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         mem_area,
     );
 
+    // Cost and Ctx show only when ai-ledger knows at least one agent.
+    let ledger_columns = app.agents.iter().any(|agent| agent.ledger.is_some());
     let mut header = vec![
-        "Thread", "Status", "Project", "Agent", "Procs", "CPU%", "Memory", "Age",
+        "Thread", "State", "Project", "Agent", "Procs", "CPU%", "Memory",
     ];
     let mut widths = vec![
         Constraint::Fill(3),
-        Constraint::Length(8),
+        Constraint::Length(14),
         Constraint::Fill(1),
         Constraint::Length(20),
         Constraint::Length(5),
         Constraint::Length(7),
         Constraint::Length(8),
-        Constraint::Length(7),
     ];
+    if ledger_columns {
+        header.extend(["   Cost", " Ctx"]);
+        widths.extend([Constraint::Length(8), Constraint::Length(4)]);
+    }
+    header.push("Age");
+    widths.push(Constraint::Length(7));
+    let ledger_style = if app.ledger_state.stale() {
+        Style::new().dark_gray()
+    } else {
+        Style::new()
+    };
     if !query.is_empty() {
         header.push("Matches");
         widths.push(Constraint::Fill(2));
@@ -204,12 +223,11 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             format!("{indent}{marker}{}", agent.title)
         };
         let model = agent.model.trim_start_matches("claude-");
+        let state = agent.state().unwrap_or_default();
+        let state_style = state_style(&state);
         let mut cells = vec![
             Cell::from(title),
-            match agent.status {
-                Some(status) => Cell::from(status.label()).style(status_style(status)),
-                None => Cell::from(""),
-            },
+            Cell::from(state).style(state_style),
             Cell::from(agent.project.clone()),
             Cell::from(if model.is_empty() {
                 agent.kind.to_owned()
@@ -219,8 +237,21 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             Cell::from(Text::from(procs.to_string()).right_aligned()),
             Cell::from(Text::from(format!("{cpu:.1}")).right_aligned()).style(cpu_style(cpu)),
             Cell::from(Text::from(fmt_mem(mem)).right_aligned()),
-            Cell::from(Text::from(fmt_duration(now.saturating_sub(agent.since))).right_aligned()),
         ];
+        if ledger_columns {
+            let ledger = agent.ledger.as_ref();
+            let cost = ledger
+                .and_then(|l| l.cost)
+                .map_or_else(String::new, |cost| format!("${cost:.2}"));
+            let ctx = ledger
+                .and_then(|l| l.context_percent())
+                .map_or_else(String::new, |percent| format!("{percent}%"));
+            cells.push(Cell::from(Text::from(cost).right_aligned()).style(ledger_style));
+            cells.push(Cell::from(Text::from(ctx).right_aligned()).style(ledger_style));
+        }
+        cells.push(Cell::from(
+            Text::from(fmt_duration(now.saturating_sub(agent.since))).right_aligned(),
+        ));
         if !query.is_empty() {
             cells.push(Cell::from(filter::summarize(hits)).style(Style::new().yellow()));
         }
@@ -283,7 +314,12 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             keys.push(("m", "matches only"));
             keys.push(("Esc", "clear filter"));
         }
-        keys.extend([("s", "sort"), ("f", "follow top"), ("x", "terminate agent"), ("q", "quit")]);
+        keys.extend([
+            ("s", "sort"),
+            ("f", "follow top"),
+            ("x", "terminate agent"),
+            ("q", "quit"),
+        ]);
         let mut line = key_help(&keys);
         line.push(Span::styled(
             format!("  {}", app.status),
@@ -292,6 +328,23 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         Line::from(line)
     };
     frame.render_widget(footer, footer_area);
+}
+
+/// ai-ledger's figures for the detail pane: requests, errors, cache reads
+/// and the current tool.
+fn ledger_summary(ledger: &crate::ledger::Session) -> Line<'static> {
+    let mut parts = Vec::new();
+    if let Some(requests) = ledger.requests {
+        parts.push(format!("{requests} requests"));
+    }
+    if let Some(errors) = ledger.errors {
+        parts.push(format!("{errors} errors"));
+    }
+    if let Some(ratio) = ledger.cache_read {
+        parts.push(format!("cache read {:.0}%", ratio * 100.0));
+    }
+    parts.push(format!("tool {}", ledger.tool().unwrap_or("—")));
+    Line::from(format!(" {} ", parts.join(" · ")))
 }
 
 fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
@@ -346,11 +399,17 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
         ],
     )
     .header(Row::new(["Process", "PID", "CPU%", "Memory"]).style(Style::new().bold()))
-    .block(Block::bordered().title(format!(
-        " Processes · {}{} ",
-        agent.title,
-        if only { " · matches only" } else { "" }
-    )));
+    .block({
+        let block = Block::bordered().title(format!(
+            " Processes · {}{} ",
+            agent.title,
+            if only { " · matches only" } else { "" }
+        ));
+        match agent.ledger.as_ref().map(ledger_summary) {
+            Some(summary) => block.title_bottom(summary),
+            None => block,
+        }
+    });
     frame.render_widget(tree, tree_area);
 
     let [cpu_area, mem_area] =

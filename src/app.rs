@@ -3,14 +3,17 @@
 
 use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::path::PathBuf;
 use std::time::Duration;
 
 use ratatui::widgets::TableState;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, Signal, System, UpdateKind};
 
-use crate::agents::{self, Agent, AgentKey};
+use crate::agents::{self, Agent, AgentKey, Identity};
 use crate::filter::{AgentMatch, Query};
+use crate::ledger::{Ledger, Snapshot};
 use crate::sample;
+use crate::sessions;
 use crate::t3::Titles;
 use crate::tree::{self, ViewRow};
 
@@ -53,6 +56,14 @@ pub struct History {
 pub struct App {
     pub sys: System,
     pub titles: Titles,
+    /// Where Claude Code writes its session files.
+    sessions_dir: Option<PathBuf>,
+    /// `None` with `--no-ledger`.
+    ledger: Option<Ledger>,
+    /// ai-ledger's latest answer, read at each refresh.
+    pub ledger_state: Snapshot,
+    /// The `/api/live` fallback was reported in the status line.
+    noted_live_fallback: bool,
     pub agents: Vec<Agent>,
     pub history: HashMap<AgentKey, History>,
     pub table: TableState,
@@ -90,7 +101,7 @@ fn refresh_kind() -> ProcessRefreshKind {
 }
 
 impl App {
-    pub fn new() -> anyhow::Result<Self> {
+    pub fn new(ledger: Option<Ledger>) -> anyhow::Result<Self> {
         let mut sys = System::new()?;
         // CPU usage is a delta, so take a baseline sample first.
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, refresh_kind());
@@ -99,6 +110,10 @@ impl App {
         let mut app = Self {
             sys,
             titles: Titles::open(),
+            sessions_dir: sessions::default_dir(),
+            ledger,
+            ledger_state: Snapshot::default(),
+            noted_live_fallback: false,
             agents: Vec::new(),
             history: HashMap::new(),
             table: TableState::default(),
@@ -125,10 +140,49 @@ impl App {
         self.sys.refresh_cpu_usage();
         self.sys.refresh_memory();
         let procs = sample::snapshot(&self.sys);
+        let start_times: HashMap<u32, u64> = procs.iter().map(|p| (p.pid, p.start_time)).collect();
+        let session_files = self
+            .sessions_dir
+            .as_deref()
+            .map(|dir| sessions::read(dir, |pid| start_times.get(&pid).copied()))
+            .unwrap_or_default();
+        if let Some(ledger) = self.ledger.as_mut() {
+            let mut ids: Vec<String> = session_files
+                .values()
+                .map(|file| file.session_id.clone())
+                .collect();
+            ids.sort();
+            ids.dedup();
+            // A worker answers by the next refresh; an inline poll at once.
+            ledger.request(ids);
+            self.ledger_state = ledger.snapshot();
+            if self.ledger_state.live_fallback && !self.noted_live_fallback {
+                self.noted_live_fallback = true;
+                self.status = "ai-ledger has no /api/agents, using /api/live".to_owned();
+            }
+        }
+
         self.titles.begin_refresh();
-        self.agents = agents::collect(&procs, |id| self.titles.lookup(id));
+        let titles = &mut self.titles;
+        let ledger_sessions = &self.ledger_state.sessions;
+        self.agents = agents::collect(&procs, |process| {
+            let session = session_files.get(&process.pid).cloned();
+            Identity {
+                ledger: session
+                    .as_ref()
+                    .and_then(|file| ledger_sessions.get(&file.session_id).cloned()),
+                thread: process
+                    .thread_id
+                    .as_deref()
+                    .and_then(|id| titles.lookup(id)),
+                session,
+            }
+        });
         for agent in &mut self.agents {
-            agent.status = agent.key.thread_id().and_then(|id| self.titles.status(id));
+            agent.status = agent
+                .thread_id
+                .as_deref()
+                .and_then(|id| self.titles.status(id));
         }
         let user = sample::current_user(&self.sys);
         self.agents.extend(agents::orphans(&procs, user.as_ref()));

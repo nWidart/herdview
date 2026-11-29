@@ -8,8 +8,11 @@ use std::path::Path;
 
 use sysinfo::Uid;
 
+use crate::ledger;
 use crate::sample::Proc;
+use crate::sessions::SessionFile;
 use crate::t3::{ThreadInfo, ThreadStatus};
+use crate::time::parse_iso8601;
 
 const AGENT_NAMES: [&str; 2] = ["claude", "codex"];
 
@@ -42,9 +45,11 @@ const SYSTEM_MARKERS: [&str; 8] = [
 ];
 
 /// Identifies a row across refreshes. T3 starts a new `claude` process for
-/// each turn, so a T3 agent is keyed by its thread, not by its root PID.
+/// each turn, so an agent is keyed by its Claude session id when its root
+/// has a session file, else by its T3 thread, and only then by its root PID.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum AgentKey {
+    Session(String),
     Thread(String),
     /// A second live root process for a thread that already has a row.
     ThreadPid(String, u32),
@@ -53,13 +58,16 @@ pub enum AgentKey {
     Orphans,
 }
 
-impl AgentKey {
-    pub fn thread_id(&self) -> Option<&str> {
-        match self {
-            Self::Thread(id) | Self::ThreadPid(id, _) => Some(id),
-            Self::Pid(_) | Self::Orphans => None,
-        }
-    }
+/// What is known about an agent's root process from outside the process
+/// table. Each source is optional; `collect` merges them by precedence.
+#[derive(Clone, Debug, Default)]
+pub struct Identity {
+    /// The root's Claude Code session file.
+    pub session: Option<SessionFile>,
+    /// ai-ledger's view of that session.
+    pub ledger: Option<ledger::Session>,
+    /// The T3 thread named by `T3CODE_THREAD_ID`.
+    pub thread: Option<ThreadInfo>,
 }
 
 pub struct Member {
@@ -80,18 +88,43 @@ pub struct Agent {
     pub title: String,
     pub project: String,
     pub model: String,
+    /// The root's `T3CODE_THREAD_ID`.
+    pub thread_id: Option<String>,
+    /// The root's Claude session id, from its session file.
+    pub session_id: Option<String>,
+    /// `busy` or `idle`, from the session file.
+    pub session_status: Option<String>,
+    /// ai-ledger's figures for the session.
+    pub ledger: Option<ledger::Session>,
     /// T3 threads this one was delegated from, nearest first: its parent,
     /// then its root when that differs. Empty for top-level threads.
     pub parent_threads: Vec<String>,
     /// Live T3 state, filled in by the caller after grouping.
     pub status: Option<ThreadStatus>,
-    /// Seconds since the Unix epoch: the thread's creation time when T3 knows
-    /// the thread, otherwise the root process start time.
+    /// Seconds since the Unix epoch: when the session or thread started,
+    /// otherwise the root process start time.
     pub since: u64,
     pub cpu: f32,
     pub mem: u64,
     /// Root first, then descendants in depth-first order.
     pub members: Vec<Member>,
+}
+
+impl Agent {
+    /// What the agent is doing: ai-ledger's transcript state, else the
+    /// session file's busy or idle, else the T3 status.
+    pub fn state(&self) -> Option<String> {
+        self.ledger
+            .as_ref()
+            .and_then(ledger::Session::state_label)
+            .or_else(|| self.session_status.clone())
+            .or_else(|| self.status.map(|status| status.label().to_owned()))
+    }
+
+    /// The session that delegated to this one, per ai-ledger.
+    pub fn parent_session(&self) -> Option<&str> {
+        self.ledger.as_ref()?.parent_session.as_deref()
+    }
 }
 
 fn agent_kind(process: &Proc) -> Option<&'static str> {
@@ -247,14 +280,23 @@ pub fn orphans(procs: &[Proc], user: Option<&Uid>) -> Option<Agent> {
         cpu: members.iter().map(|m| m.cpu).sum(),
         mem: members.iter().map(|m| m.mem).sum(),
         members,
+        thread_id: None,
+        session_id: None,
+        session_status: None,
+        ledger: None,
         parent_threads: Vec::new(),
         status: None,
     })
 }
 
-/// Builds one row per top-level agent. `lookup` resolves a T3 thread id to
-/// its titles and creation time.
-pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo>) -> Vec<Agent> {
+/// Builds one row per top-level agent. `lookup` gives what the session
+/// file, ai-ledger and T3 know about a root process.
+///
+/// Title: session name, then ai-ledger title, then T3 thread title, then a
+/// label from the folder. Project: ai-ledger, then T3, then the folder. Age:
+/// ai-ledger's first transcript line, then the T3 thread, then the session
+/// start, then the process start.
+pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec<Agent> {
     let processes: HashMap<u32, &Proc> = procs.iter().map(|p| (p.pid, p)).collect();
     let children = children_of(procs);
 
@@ -262,7 +304,8 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo
         .iter()
         .filter(|p| agent_kind(p).is_some() && !has_agent_ancestor(&processes, p))
         .collect();
-    // Oldest first, so the oldest root of a thread keeps the plain thread key.
+    // Oldest first, so the oldest root of a session or thread keeps the
+    // plain key.
     roots.sort_by_key(|p| (p.start_time, p.pid));
 
     let mut agents: Vec<Agent> = Vec::new();
@@ -276,48 +319,80 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo
         let workdir = arg_value(cmd, "--add-dir")
             .or_else(|| process.cwd.clone())
             .unwrap_or_default();
-        let thread = process.thread_id.as_deref().and_then(&mut lookup);
         let folder = match basename(&workdir).as_str() {
             "" | "/" => "—".to_owned(),
             name => name.to_owned(),
         };
-        let since = thread
+        let Identity {
+            session,
+            ledger,
+            thread,
+        } = lookup(process);
+        let nonempty = |text: &Option<String>| text.clone().filter(|t| !t.is_empty());
+
+        let title = session
             .as_ref()
-            .and_then(|info| info.created_at)
-            .unwrap_or(process.start_time);
-        let parent_threads = thread
-            .as_ref()
-            .map(|info| info.parent_threads())
-            .unwrap_or_default();
-        let (title, project) = match thread {
-            Some(info) => (info.title, info.project),
-            None => {
+            .and_then(|s| s.name.clone())
+            .or_else(|| ledger.as_ref().and_then(|l| nonempty(&l.title)))
+            .or_else(|| thread.as_ref().map(|t| t.title.clone()))
+            .unwrap_or_else(|| {
                 let launcher = cmd.first().map(String::as_str).unwrap_or_default();
                 let source = if launcher.contains("ChatGPT.app") {
                     "ChatGPT app"
                 } else {
                     "outside T3"
                 };
-                (format!("({source}) {folder}"), String::new())
-            }
-        };
+                format!("({source}) {folder}")
+            });
+        let project = ledger
+            .as_ref()
+            .and_then(|l| nonempty(&l.project))
+            .or_else(|| {
+                thread
+                    .as_ref()
+                    .map(|t| t.project.clone())
+                    .filter(|p| !p.is_empty())
+            })
+            .unwrap_or_else(|| folder.clone());
+        let since = ledger
+            .as_ref()
+            .and_then(|l| l.first_ts.as_deref())
+            .and_then(parse_iso8601)
+            .or_else(|| thread.as_ref().and_then(|t| t.created_at))
+            .or_else(|| session.as_ref().and_then(|s| s.started_at))
+            .unwrap_or(process.start_time);
+        let parent_threads = thread
+            .as_ref()
+            .map(ThreadInfo::parent_threads)
+            .unwrap_or_default();
 
-        let key = match &process.thread_id {
-            Some(id) if agents.iter().any(|a| a.key == AgentKey::Thread(id.clone())) => {
+        let taken = |key: &AgentKey| agents.iter().any(|a| a.key == *key);
+        let thread_key = match &process.thread_id {
+            Some(id) if taken(&AgentKey::Thread(id.clone())) => {
                 AgentKey::ThreadPid(id.clone(), process.pid)
             }
             Some(id) => AgentKey::Thread(id.clone()),
             None => AgentKey::Pid(process.pid),
+        };
+        let key = match &session {
+            Some(file) if !taken(&AgentKey::Session(file.session_id.clone())) => {
+                AgentKey::Session(file.session_id.clone())
+            }
+            _ => thread_key,
         };
 
         agents.push(Agent {
             key,
             kind,
             title,
-            project: if project.is_empty() { folder } else { project },
+            project,
             model: arg_value(cmd, "--model")
                 .or_else(|| arg_value(cmd, "-m"))
                 .unwrap_or_default(),
+            thread_id: process.thread_id.clone(),
+            session_id: session.as_ref().map(|s| s.session_id.clone()),
+            session_status: session.and_then(|s| s.status),
+            ledger,
             parent_threads,
             status: None,
             since,
@@ -347,8 +422,8 @@ mod tests {
         }
     }
 
-    fn no_titles(_: &str) -> Option<ThreadInfo> {
-        None
+    fn no_titles(_: &Proc) -> Identity {
+        Identity::default()
     }
 
     fn with_args(mut p: Proc, args: &[&str]) -> Proc {
@@ -458,13 +533,14 @@ mod tests {
     fn t3_thread_titles_and_age() {
         let mut p = proc(10, None, "claude");
         p.thread_id = Some("mcp:launch:abc".to_owned());
-        let agents = collect(&[p], |id| {
-            (id == "mcp:launch:abc").then(|| ThreadInfo {
+        let agents = collect(&[p], |p| Identity {
+            thread: (p.thread_id.as_deref() == Some("mcp:launch:abc")).then(|| ThreadInfo {
                 title: "Fix login".to_owned(),
                 project: "web".to_owned(),
                 created_at: Some(500),
                 ..ThreadInfo::default()
-            })
+            }),
+            ..Identity::default()
         });
         let agent = &agents[0];
         assert_eq!(agent.title, "Fix login");
@@ -498,6 +574,140 @@ mod tests {
             [
                 &AgentKey::Thread("t".to_owned()),
                 &AgentKey::ThreadPid("t".to_owned(), 10)
+            ]
+        );
+    }
+
+    fn session(id: &str, name: Option<&str>) -> SessionFile {
+        SessionFile {
+            session_id: id.to_owned(),
+            name: name.map(str::to_owned),
+            status: Some("busy".to_owned()),
+            started_at: Some(700),
+            ..SessionFile::default()
+        }
+    }
+
+    fn thread(title: &str) -> ThreadInfo {
+        ThreadInfo {
+            title: title.to_owned(),
+            project: "t3-project".to_owned(),
+            created_at: Some(600),
+            ..ThreadInfo::default()
+        }
+    }
+
+    fn ledger_session(id: &str) -> ledger::Session {
+        ledger::Session {
+            session_id: id.to_owned(),
+            title: Some("Ledger title".to_owned()),
+            project: Some("ledger-project".to_owned()),
+            first_ts: Some("1970-01-01T00:08:20Z".to_owned()),
+            ..ledger::Session::default()
+        }
+    }
+
+    fn titled(identity: Identity) -> Agent {
+        let mut p = proc(10, None, "claude");
+        p.thread_id = Some("t".to_owned());
+        let mut agents = collect(&[p], |_| identity.clone());
+        agents.remove(0)
+    }
+
+    #[test]
+    fn identity_precedence() {
+        // All three sources: session name, ledger project, ledger age.
+        let agent = titled(Identity {
+            session: Some(session("s", Some("Session name"))),
+            ledger: Some(ledger_session("s")),
+            thread: Some(thread("T3 title")),
+        });
+        assert_eq!(agent.key, AgentKey::Session("s".to_owned()));
+        assert_eq!(agent.session_id.as_deref(), Some("s"));
+        assert_eq!(agent.thread_id.as_deref(), Some("t"));
+        assert_eq!(
+            (agent.title.as_str(), agent.project.as_str(), agent.since),
+            ("Session name", "ledger-project", 500)
+        );
+
+        // No session name: the ledger title wins over T3.
+        let agent = titled(Identity {
+            session: Some(session("s", None)),
+            ledger: Some(ledger_session("s")),
+            thread: Some(thread("T3 title")),
+        });
+        assert_eq!(agent.title, "Ledger title");
+
+        // No ledger: T3 title, project and age, still keyed by session.
+        let agent = titled(Identity {
+            session: Some(session("s", None)),
+            ledger: None,
+            thread: Some(thread("T3 title")),
+        });
+        assert_eq!(
+            (agent.title.as_str(), agent.project.as_str(), agent.since),
+            ("T3 title", "t3-project", 600)
+        );
+        assert_eq!(agent.key, AgentKey::Session("s".to_owned()));
+
+        // Session file only: its name and start, the folder as project.
+        let agent = titled(Identity {
+            session: Some(session("s", Some("Session name"))),
+            ..Identity::default()
+        });
+        assert_eq!(
+            (agent.title.as_str(), agent.project.as_str(), agent.since),
+            ("Session name", "app", 700)
+        );
+        assert_eq!(agent.state().as_deref(), Some("busy"));
+
+        // Nothing: the thread key, folder label and process start.
+        let agent = titled(Identity::default());
+        assert_eq!(agent.key, AgentKey::Thread("t".to_owned()));
+        assert_eq!(
+            (agent.title.as_str(), agent.project.as_str(), agent.since),
+            ("(outside T3) app", "app", 1_010)
+        );
+    }
+
+    #[test]
+    fn ledger_state_beats_session_and_t3_status() {
+        let mut agent = titled(Identity {
+            session: Some(session("s", None)),
+            ledger: Some(ledger::Session {
+                state: Some(ledger::State {
+                    kind: Some("tool".to_owned()),
+                    tool: Some("Bash".to_owned()),
+                }),
+                ..ledger_session("s")
+            }),
+            thread: None,
+        });
+        agent.status = Some(ThreadStatus::Working);
+        assert_eq!(agent.state().as_deref(), Some("tool Bash"));
+        agent.ledger = None;
+        assert_eq!(agent.state().as_deref(), Some("busy"));
+        agent.session_status = None;
+        assert_eq!(agent.state().as_deref(), Some("working"));
+    }
+
+    #[test]
+    fn shared_session_keeps_rows_unique() {
+        let mut older = proc(20, None, "claude");
+        older.start_time = 1;
+        let mut newer = proc(10, None, "claude");
+        newer.start_time = 2;
+        newer.thread_id = Some("t".to_owned());
+        let agents = collect(&[newer, older], |_| Identity {
+            session: Some(session("s", None)),
+            ..Identity::default()
+        });
+        let keys: Vec<&AgentKey> = agents.iter().map(|a| &a.key).collect();
+        assert_eq!(
+            keys,
+            [
+                &AgentKey::Session("s".to_owned()),
+                &AgentKey::Thread("t".to_owned())
             ]
         );
     }

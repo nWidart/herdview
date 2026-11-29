@@ -1,5 +1,5 @@
-//! Nests delegated T3 threads under the row of the thread that started them
-//! and flattens the result into the visible table rows.
+//! Nests delegated sessions and T3 threads under the row of the agent that
+//! started them and flattens the result into the visible table rows.
 
 use std::collections::{HashMap, HashSet};
 
@@ -19,26 +19,44 @@ pub struct ViewRow {
     pub hidden: Vec<usize>,
 }
 
-/// For each agent, the index of the agent it nests under. An agent nests
-/// under the nearest of its `parent_threads` that has a row of its own.
-/// Links that would form a cycle are dropped.
+/// For each agent, the index of the agent it nests under: the row of its
+/// ai-ledger `parent_session` when there is one, else the nearest of its
+/// `parent_threads` that has a row of its own. Links that would form a cycle
+/// are dropped.
 fn parents(agents: &[Agent]) -> Vec<Option<usize>> {
-    let by_thread: HashMap<&str, usize> = agents
+    let by_session: HashMap<&str, usize> = agents
         .iter()
         .enumerate()
         .filter_map(|(index, agent)| match &agent.key {
-            AgentKey::Thread(id) => Some((id.as_str(), index)),
+            AgentKey::Session(id) => Some((id.as_str(), index)),
             _ => None,
         })
         .collect();
+    // A thread's row is its first root's row; a `ThreadPid` row is a second
+    // root of a thread that already has one.
+    let mut by_thread: HashMap<&str, usize> = HashMap::new();
+    for (index, agent) in agents.iter().enumerate() {
+        if let (Some(id), AgentKey::Session(_) | AgentKey::Thread(_)) =
+            (&agent.thread_id, &agent.key)
+        {
+            by_thread.entry(id.as_str()).or_insert(index);
+        }
+    }
     let mut parent: Vec<Option<usize>> = agents
         .iter()
         .enumerate()
         .map(|(index, agent)| {
-            agent
-                .parent_threads
-                .iter()
-                .filter_map(|id| by_thread.get(id.as_str()).copied())
+            let by_ledger = agent
+                .parent_session()
+                .and_then(|id| by_session.get(id).copied());
+            by_ledger
+                .into_iter()
+                .chain(
+                    agent
+                        .parent_threads
+                        .iter()
+                        .filter_map(|id| by_thread.get(id.as_str()).copied()),
+                )
                 .find(|&found| found != index)
         })
         .collect();
@@ -150,6 +168,10 @@ mod tests {
             title: id.to_owned(),
             project: String::new(),
             model: String::new(),
+            thread_id: Some(id.to_owned()),
+            session_id: None,
+            session_status: None,
+            ledger: None,
             parent_threads: parents.iter().map(|p| (*p).to_owned()).collect(),
             status: None,
             since: 0,
@@ -231,6 +253,45 @@ mod tests {
         // Collapsing a row without children is a no-op.
         let collapsed = HashSet::from([AgentKey::Thread("z".to_owned())]);
         assert!(!build(&agents, &[true; 4], &collapsed)[3].collapsed);
+    }
+
+    /// A session-keyed agent, optionally delegated from `parent` per ai-ledger.
+    fn session_agent(id: &str, thread: &str, parent: Option<&str>, parents: &[&str]) -> Agent {
+        Agent {
+            key: AgentKey::Session(id.to_owned()),
+            thread_id: Some(thread.to_owned()),
+            ledger: Some(crate::ledger::Session {
+                session_id: id.to_owned(),
+                parent_session: parent.map(str::to_owned),
+                ..Default::default()
+            }),
+            ..agent(id, parents)
+        }
+    }
+
+    #[test]
+    fn parent_session_beats_thread_lineage() {
+        let agents = [
+            session_agent("s1", "t1", None, &[]),
+            session_agent("s2", "t2", None, &[]),
+            // ai-ledger says s2, T3 says t1: ai-ledger wins.
+            session_agent("child", "t3", Some("s2"), &["t1"]),
+            // No ai-ledger parent: T3 lineage still nests a session row.
+            session_agent("t3child", "t4", None, &["t1"]),
+            // ai-ledger names a parent without a row: fall back to T3.
+            session_agent("gone", "t5", Some("dead"), &["t2"]),
+        ];
+        let rows = build(&agents, &[true; 5], &HashSet::new());
+        assert_eq!(
+            layout(&rows, &agents),
+            pairs(&[
+                ("s1", 0),
+                ("t3child", 1),
+                ("s2", 0),
+                ("child", 1),
+                ("gone", 1)
+            ])
+        );
     }
 
     #[test]

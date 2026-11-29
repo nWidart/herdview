@@ -4,7 +4,8 @@
 //! Refreshes run every 2s, but each agent gets one row per `BUCKET` (30s):
 //! `cpu` is the mean of the refreshes in the bucket and `mem` and `procs`
 //! are their maxima. Peaks therefore survive downsampling, and a day costs
-//! 2,880 rows per agent instead of 43,200.
+//! 2,880 rows per agent instead of 43,200. `cost` and `ctx` are ai-ledger's
+//! latest figures in the bucket, `NULL` without them.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -25,7 +26,9 @@ const SCHEMA: &str = "
         project TEXT NOT NULL,
         cpu REAL NOT NULL,
         mem INTEGER NOT NULL,
-        procs INTEGER NOT NULL
+        procs INTEGER NOT NULL,
+        cost REAL,
+        ctx INTEGER
     );
     CREATE INDEX IF NOT EXISTS samples_ts ON samples (ts);
     CREATE INDEX IF NOT EXISTS samples_key_ts ON samples (key, ts);
@@ -60,9 +63,28 @@ fn open(path: &Path) -> anyhow::Result<Connection> {
     // Lets `--report` read while a logger writes.
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.execute_batch(SCHEMA)?;
+    migrate(&conn)?;
     // rusqlite waits up to 5s on a lock by default, which would freeze the TUI.
     conn.busy_timeout(Duration::from_millis(250))?;
     Ok(conn)
+}
+
+/// Columns added after the first release, nullable so old rows stay valid.
+const ADDED_COLUMNS: [(&str, &str); 2] = [("cost", "REAL"), ("ctx", "INTEGER")];
+
+fn has_column(conn: &Connection, column: &str) -> rusqlite::Result<bool> {
+    let mut query = conn.prepare("SELECT 1 FROM pragma_table_info('samples') WHERE name = ?1")?;
+    query.exists([column])
+}
+
+/// Adds the columns a log written by an older agent-top lacks.
+fn migrate(conn: &Connection) -> rusqlite::Result<()> {
+    for (column, kind) in ADDED_COLUMNS {
+        if !has_column(conn, column)? {
+            conn.execute_batch(&format!("ALTER TABLE samples ADD COLUMN {column} {kind}"))?;
+        }
+    }
+    Ok(())
 }
 
 struct Bucket {
@@ -72,6 +94,8 @@ struct Bucket {
     refreshes: u32,
     mem_max: u64,
     procs_max: usize,
+    cost: Option<f64>,
+    ctx: Option<u64>,
 }
 
 pub struct HistoryLog {
@@ -108,6 +132,8 @@ impl HistoryLog {
                     refreshes: 0,
                     mem_max: 0,
                     procs_max: 0,
+                    cost: None,
+                    ctx: None,
                 });
             bucket.title.clone_from(&agent.title);
             bucket.project.clone_from(&agent.project);
@@ -115,6 +141,10 @@ impl HistoryLog {
             bucket.refreshes += 1;
             bucket.mem_max = bucket.mem_max.max(agent.mem);
             bucket.procs_max = bucket.procs_max.max(agent.members.len());
+            if let Some(ledger) = &agent.ledger {
+                bucket.cost = ledger.cost.or(bucket.cost);
+                bucket.ctx = ledger.context.or(bucket.ctx);
+            }
         }
         let start = *self.bucket_start.get_or_insert(ts);
         if ts.saturating_sub(start) >= BUCKET {
@@ -132,8 +162,8 @@ impl HistoryLog {
         let tx = self.conn.transaction()?;
         {
             let mut insert = tx.prepare_cached(
-                "INSERT INTO samples (ts, key, title, project, cpu, mem, procs)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                "INSERT INTO samples (ts, key, title, project, cpu, mem, procs, cost, ctx)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             )?;
             for (key, bucket) in &self.pending {
                 insert.execute(params![
@@ -144,6 +174,8 @@ impl HistoryLog {
                     bucket.cpu_sum / f64::from(bucket.refreshes),
                     bucket.mem_max as i64,
                     bucket.procs_max as i64,
+                    bucket.cost,
+                    bucket.ctx.map(|ctx| ctx as i64),
                 ])?;
             }
         }
@@ -162,22 +194,30 @@ pub struct Usage {
     pub peak_mem: u64,
     pub avg_cpu: f64,
     pub peak_cpu: f64,
+    /// The session's cost at its latest sample, from ai-ledger.
+    pub cost: Option<f64>,
     pub first: u64,
     pub last: u64,
 }
 
 pub fn usage(conn: &Connection, since: u64) -> rusqlite::Result<Vec<Usage>> {
     // Titles change (T3 renames a thread after its first message), so take
-    // the latest title and project in the window.
-    let mut query = conn.prepare(
+    // the latest title and project in the window. Cost only grows, so its
+    // maximum is the latest. A log from before the cost column has none.
+    let cost = if has_column(conn, "cost")? {
+        "MAX(cost)"
+    } else {
+        "NULL"
+    };
+    let mut query = conn.prepare(&format!(
         "SELECT
             (SELECT l.title FROM samples l WHERE l.key = s.key AND l.ts >= ?1
              ORDER BY l.ts DESC LIMIT 1),
             (SELECT l.project FROM samples l WHERE l.key = s.key AND l.ts >= ?1
              ORDER BY l.ts DESC LIMIT 1),
-            MAX(mem), AVG(cpu), MAX(cpu), MIN(ts), MAX(ts)
-         FROM samples s WHERE ts >= ?1 GROUP BY key",
-    )?;
+            MAX(mem), AVG(cpu), MAX(cpu), MIN(ts), MAX(ts), {cost}
+         FROM samples s WHERE ts >= ?1 GROUP BY key"
+    ))?;
     query
         .query_map([since as i64], |row| {
             Ok(Usage {
@@ -188,6 +228,7 @@ pub fn usage(conn: &Connection, since: u64) -> rusqlite::Result<Vec<Usage>> {
                 peak_cpu: row.get(4)?,
                 first: row.get::<_, i64>(5)? as u64,
                 last: row.get::<_, i64>(6)? as u64,
+                cost: row.get(7)?,
             })
         })?
         .collect()
@@ -226,15 +267,18 @@ fn render(rows: &mut [Usage], window: Duration) -> String {
     use std::fmt::Write as _;
     let mut out = String::new();
     let header = format!(
-        "{:<44} {:<20} {:>10} {:>8} {:>8} {:>8}\n",
-        "TITLE", "PROJECT", "PEAK MEM", "AVG CPU", "MAX CPU", "SEEN"
+        "{:<44} {:<20} {:>10} {:>8} {:>8} {:>8} {:>8}\n",
+        "TITLE", "PROJECT", "PEAK MEM", "AVG CPU", "MAX CPU", "COST", "SEEN"
     );
     let line = |out: &mut String, u: &Usage| {
         let title: String = u.title.chars().take(44).collect();
         let project: String = u.project.chars().take(20).collect();
+        let cost = u
+            .cost
+            .map_or_else(|| "—".to_owned(), |c| format!("${c:.2}"));
         let _ = writeln!(
             out,
-            "{title:<44} {project:<20} {:>10} {:>7.1}% {:>7.1}% {:>8}",
+            "{title:<44} {project:<20} {:>10} {:>7.1}% {:>7.1}% {cost:>8} {:>8}",
             fmt_mem(u.peak_mem),
             u.avg_cpu,
             u.peak_cpu,
@@ -302,6 +346,10 @@ mod tests {
                     mem: 0,
                 })
                 .collect(),
+            thread_id: None,
+            session_id: None,
+            session_status: None,
+            ledger: None,
             parent_threads: Vec::new(),
             status: None,
         }
@@ -373,6 +421,67 @@ mod tests {
         // "a" leads by memory, "b" leads by CPU.
         assert!(text[peak..cpu].find("title a") < text[peak..cpu].find("title b"));
         assert!(text[cpu..].find("title b") < text[cpu..].find("title a"));
+    }
+
+    #[test]
+    fn logs_and_reports_latest_cost() {
+        let mut log = memory_log();
+        let mut a = agent("a", 1.0, 1, 1);
+        for (ts, cost, ctx) in [(100, 1.25, 10), (110, 3.5, 40)] {
+            a.ledger = Some(crate::ledger::Session {
+                session_id: "a".to_owned(),
+                cost: Some(cost),
+                context: Some(ctx),
+                ..Default::default()
+            });
+            log.record(ts, std::slice::from_ref(&a)).unwrap();
+        }
+        // An agent without ai-ledger data writes NULLs.
+        log.record(120, &[agent("b", 1.0, 1, 1)]).unwrap();
+        log.flush(130).unwrap();
+        let (cost, ctx): (Option<f64>, Option<i64>) = log
+            .conn
+            .query_row(
+                "SELECT cost, ctx FROM samples WHERE key = 'thread:a'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!((cost, ctx), (Some(3.5), Some(40)));
+        let mut rows = usage(&log.conn, 0).unwrap();
+        let b = rows.iter().find(|u| u.title == "title b").unwrap();
+        assert_eq!(b.cost, None);
+        let text = render(&mut rows, Duration::from_secs(60));
+        assert!(text.contains("COST") && text.contains("$3.50"), "{text}");
+    }
+
+    #[test]
+    fn migrates_a_log_without_cost_columns() {
+        let dir = std::env::temp_dir().join(format!("agent-top-migrate-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("history.sqlite");
+        {
+            let old = Connection::open(&path).unwrap();
+            old.execute_batch(
+                "CREATE TABLE samples (ts INTEGER NOT NULL, key TEXT NOT NULL,
+                    title TEXT NOT NULL, project TEXT NOT NULL, cpu REAL NOT NULL,
+                    mem INTEGER NOT NULL, procs INTEGER NOT NULL);
+                 INSERT INTO samples VALUES (100, 'pid:1@0', 'old', 'app', 1.0, 5, 1);",
+            )
+            .unwrap();
+            // A read-only report of the old file has no cost.
+            assert_eq!(usage(&old, 0).unwrap()[0].cost, None);
+        }
+        let mut log = HistoryLog::open(&path).unwrap();
+        assert!(has_column(&log.conn, "cost").unwrap() && has_column(&log.conn, "ctx").unwrap());
+        log.record(200, &[agent("a", 1.0, 1, 1)]).unwrap();
+        log.flush(200).unwrap();
+        assert_eq!(count(&log), 2);
+        drop(log);
+        // Opening again does not try to add the columns twice.
+        HistoryLog::open(&path).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
