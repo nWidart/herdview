@@ -1,4 +1,5 @@
-//! Drawing: summary, gauges, agent table, process tree and sparklines.
+//! Drawing: summary, gauges, agent table, process tree, sparklines and the
+//! footer with key help or the search prompt.
 
 use std::collections::VecDeque;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -7,6 +8,8 @@ use ratatui::prelude::*;
 use ratatui::widgets::{Block, Cell, Gauge, Paragraph, Row, Sparkline, Table};
 
 use crate::app::App;
+use crate::filter;
+use crate::t3::ThreadStatus;
 
 fn fmt_mem(bytes: u64) -> String {
     let mib = bytes as f64 / (1024.0 * 1024.0);
@@ -36,6 +39,27 @@ fn cpu_style(cpu: f32) -> Style {
     } else {
         Style::new()
     }
+}
+
+fn status_style(status: ThreadStatus) -> Style {
+    match status {
+        ThreadStatus::Approval | ThreadStatus::Input => Style::new().magenta().bold(),
+        ThreadStatus::Working | ThreadStatus::Starting => Style::new().green(),
+        ThreadStatus::Waiting => Style::new().yellow(),
+        ThreadStatus::Failed => Style::new().red(),
+        ThreadStatus::Idle | ThreadStatus::Settled | ThreadStatus::Archived => {
+            Style::new().dark_gray()
+        }
+    }
+}
+
+fn key_help(keys: &[(&'static str, &'static str)]) -> Vec<Span<'static>> {
+    let mut spans = Vec::new();
+    for (key, action) in keys {
+        spans.push(Span::styled(format!(" {key}"), Style::new().cyan()));
+        spans.push(Span::raw(format!(" {action} ")));
+    }
+    spans
 }
 
 pub fn draw(frame: &mut Frame, app: &mut App) {
@@ -79,6 +103,18 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             Style::new().yellow(),
         ));
     }
+    let query = app.query();
+    if !query.is_empty() {
+        summary.push(Span::styled(
+            format!(
+                "  filter \"{}\": {} of {} agents",
+                app.search.trim(),
+                app.match_count(),
+                app.agents.len()
+            ),
+            Style::new().cyan().bold(),
+        ));
+    }
     frame.render_widget(Line::from(summary), summary_area);
 
     let [cpu_area, mem_area] =
@@ -106,45 +142,98 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         mem_area,
     );
 
-    let header = Row::new([
-        "Thread", "Project", "Agent", "Procs", "CPU%", "Memory", "Age",
-    ])
-    .style(Style::new().bold().underlined());
+    let mut header = vec![
+        "Thread", "Status", "Project", "Agent", "Procs", "CPU%", "Memory", "Age",
+    ];
+    let mut widths = vec![
+        Constraint::Fill(3),
+        Constraint::Length(8),
+        Constraint::Fill(1),
+        Constraint::Length(20),
+        Constraint::Length(5),
+        Constraint::Length(7),
+        Constraint::Length(8),
+        Constraint::Length(7),
+    ];
+    if !query.is_empty() {
+        header.push("Matches");
+        widths.push(Constraint::Fill(2));
+    }
+    let header = Row::new(header).style(Style::new().bold().underlined());
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());
-    let rows = app.agents.iter().map(|agent| {
+    let rows = app.view.iter().map(|row| {
+        let agent = &app.agents[row.agent];
+        // A collapsed row stands for itself and its hidden child threads.
+        let folded = std::iter::once(row.agent).chain(row.hidden.iter().copied());
+        let (mut procs, mut cpu, mut mem) = (0, 0.0, 0);
+        let mut hits: Vec<&str> = Vec::new();
+        for index in folded {
+            let member_agent = &app.agents[index];
+            procs += member_agent.members.len();
+            cpu += member_agent.cpu;
+            mem += member_agent.mem;
+            if let Some(found) = &app.matches[index] {
+                hits.extend(
+                    found
+                        .members
+                        .iter()
+                        .map(|&m| member_agent.members[m].name.as_str()),
+                );
+            }
+        }
+        let marker = match (row.has_children, row.collapsed) {
+            (true, true) => "▸ ",
+            (true, false) => "▾ ",
+            _ => "",
+        };
+        let indent = if row.depth == 0 {
+            String::new()
+        } else {
+            format!("{}└ ", "  ".repeat(row.depth - 1))
+        };
+        let title = if row.collapsed {
+            format!("{indent}{marker}{} (+{})", agent.title, row.hidden.len())
+        } else {
+            format!("{indent}{marker}{}", agent.title)
+        };
         let model = agent.model.trim_start_matches("claude-");
-        Row::new(vec![
-            Cell::from(agent.title.clone()),
+        let mut cells = vec![
+            Cell::from(title),
+            match agent.status {
+                Some(status) => Cell::from(status.label()).style(status_style(status)),
+                None => Cell::from(""),
+            },
             Cell::from(agent.project.clone()),
             Cell::from(if model.is_empty() {
                 agent.kind.to_owned()
             } else {
                 format!("{} {model}", agent.kind)
             }),
-            Cell::from(Text::from(agent.members.len().to_string()).right_aligned()),
-            Cell::from(Text::from(format!("{:.1}", agent.cpu)).right_aligned())
-                .style(cpu_style(agent.cpu)),
-            Cell::from(Text::from(fmt_mem(agent.mem)).right_aligned()),
+            Cell::from(Text::from(procs.to_string()).right_aligned()),
+            Cell::from(Text::from(format!("{cpu:.1}")).right_aligned()).style(cpu_style(cpu)),
+            Cell::from(Text::from(fmt_mem(mem)).right_aligned()),
             Cell::from(Text::from(fmt_duration(now.saturating_sub(agent.since))).right_aligned()),
-        ])
+        ];
+        if !query.is_empty() {
+            cells.push(Cell::from(filter::summarize(hits)).style(Style::new().yellow()));
+        }
+        let row_widget = Row::new(cells);
+        if row.context {
+            row_widget.style(Style::new().dark_gray())
+        } else {
+            row_widget
+        }
     });
-    let table = Table::new(
-        rows,
-        [
-            Constraint::Fill(3),
-            Constraint::Fill(1),
-            Constraint::Length(20),
-            Constraint::Length(5),
-            Constraint::Length(7),
-            Constraint::Length(8),
-            Constraint::Length(7),
-        ],
-    )
-    .header(header)
-    .row_highlight_style(Style::new().reversed())
-    .block(Block::bordered().title(format!(" Agents · sorted by {} ", app.sort.label())));
+    let mut title = format!(" Agents · sorted by {} ", app.sort.label());
+    if let Some(project) = &app.project {
+        title.push_str(&format!("· project {project} "));
+    }
+    let table = Table::new(rows, widths)
+        .header(header)
+        .row_highlight_style(Style::new().reversed())
+        .block(Block::bordered().title(title));
     frame.render_stateful_widget(table, table_area, &mut app.table);
 
     draw_detail(frame, app, detail_area);
@@ -160,18 +249,33 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             ),
             Style::new().white().on_red().bold(),
         )
+    } else if app.editing_search {
+        let mut line = vec![
+            Span::styled(" /", Style::new().cyan().bold()),
+            Span::raw(app.search.clone()),
+            Span::styled("█", Style::new().cyan()),
+            Span::raw("   "),
+        ];
+        line.extend(key_help(&[("Enter", "keep filter"), ("Esc", "clear")]));
+        Line::from(line)
     } else {
-        Line::from(vec![
-            Span::styled(" ↑↓/jk", Style::new().cyan()),
-            Span::raw(" select  "),
-            Span::styled("s", Style::new().cyan()),
-            Span::raw(" sort  "),
-            Span::styled("x", Style::new().cyan()),
-            Span::raw(" terminate agent  "),
-            Span::styled("q", Style::new().cyan()),
-            Span::raw(" quit   "),
-            Span::styled(app.status.clone(), Style::new().yellow()),
-        ])
+        let mut keys = vec![
+            ("↑↓/jk", "select"),
+            ("Enter/Space", "fold"),
+            ("/", "search"),
+            ("p", "project"),
+        ];
+        if !query.is_empty() {
+            keys.push(("m", "matches only"));
+            keys.push(("Esc", "clear filter"));
+        }
+        keys.extend([("s", "sort"), ("x", "terminate agent"), ("q", "quit")]);
+        let mut line = key_help(&keys);
+        line.push(Span::styled(
+            format!("  {}", app.status),
+            Style::new().yellow(),
+        ));
+        Line::from(line)
     };
     frame.render_widget(footer, footer_area);
 }
@@ -187,14 +291,31 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
     let [tree_area, charts_area] =
         Layout::horizontal([Constraint::Percentage(55), Constraint::Percentage(45)]).areas(area);
 
-    let rows = agent.members.iter().map(|member| {
+    let query = app.query();
+    let index = app.agents.iter().position(|a| a.key == agent.key);
+    let matched: &[usize] = index
+        .and_then(|i| app.matches[i].as_ref())
+        .map_or(&[], |found| found.members.as_slice());
+    let only = app.matches_only && !query.is_empty();
+    let shown: Vec<usize> = if only {
+        filter::with_ancestors(&agent.members, matched)
+    } else {
+        (0..agent.members.len()).collect()
+    };
+    let rows = shown.iter().map(|&i| {
+        let member = &agent.members[i];
+        let name_style = if matched.contains(&i) {
+            Style::new().yellow().bold()
+        } else {
+            Style::new()
+        };
         let indent = if member.depth == 0 {
             String::new()
         } else {
             format!("{}└ ", "  ".repeat(member.depth - 1))
         };
         Row::new(vec![
-            Cell::from(format!("{indent}{}", member.name)),
+            Cell::from(format!("{indent}{}", member.name)).style(name_style),
             Cell::from(Text::from(member.pid.to_string()).right_aligned()),
             Cell::from(Text::from(format!("{:.1}", member.cpu)).right_aligned())
                 .style(cpu_style(member.cpu)),
@@ -211,7 +332,11 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
         ],
     )
     .header(Row::new(["Process", "PID", "CPU%", "Memory"]).style(Style::new().bold()))
-    .block(Block::bordered().title(format!(" Processes · {} ", agent.title)));
+    .block(Block::bordered().title(format!(
+        " Processes · {}{} ",
+        agent.title,
+        if only { " · matches only" } else { "" }
+    )));
     frame.render_widget(tree, tree_area);
 
     let [cpu_area, mem_area] =

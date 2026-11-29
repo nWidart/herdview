@@ -1,16 +1,18 @@
 //! Application state: the sampled process table, agent rows, their history,
-//! sorting, selection and termination.
+//! filtering, nesting, sorting, selection and termination.
 
 use std::cmp::Reverse;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::time::Duration;
 
 use ratatui::widgets::TableState;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, Signal, System, UpdateKind};
 
 use crate::agents::{self, Agent, AgentKey};
+use crate::filter::{AgentMatch, Query};
 use crate::sample;
 use crate::t3::Titles;
+use crate::tree::{self, ViewRow};
 
 const HISTORY: usize = 300;
 
@@ -58,6 +60,20 @@ pub struct App {
     pub sort: SortBy,
     pub confirm_kill: bool,
     pub status: String,
+    /// Search text as typed. Filters live, also while editing.
+    pub search: String,
+    /// The footer search prompt has focus.
+    pub editing_search: bool,
+    /// Show only one project's agents.
+    pub project: Option<String>,
+    /// Parents whose child threads are folded into their row.
+    pub collapsed: HashSet<AgentKey>,
+    /// The process tree shows only matches and their ancestors.
+    pub matches_only: bool,
+    /// Per agent, parallel to `agents`: `Some` when it passes both filters.
+    pub matches: Vec<Option<AgentMatch>>,
+    /// The visible table rows, in display order.
+    pub view: Vec<ViewRow>,
 }
 
 fn refresh_kind() -> ProcessRefreshKind {
@@ -86,6 +102,13 @@ impl App {
             sort: SortBy::Cpu,
             confirm_kill: false,
             status: String::new(),
+            search: String::new(),
+            editing_search: false,
+            project: None,
+            collapsed: HashSet::new(),
+            matches_only: false,
+            matches: Vec::new(),
+            view: Vec::new(),
         };
         app.refresh();
         Ok(app)
@@ -98,9 +121,14 @@ impl App {
         self.sys.refresh_memory();
         let procs = sample::snapshot(&self.sys);
         self.agents = agents::collect(&procs, |id| self.titles.lookup(id));
+        for agent in &mut self.agents {
+            agent.status = agent.key.thread_id().and_then(|id| self.titles.status(id));
+        }
 
         self.history
             .retain(|key, _| self.agents.iter().any(|agent| agent.key == *key));
+        self.collapsed
+            .retain(|key| self.agents.iter().any(|agent| agent.key == *key));
         for agent in &self.agents {
             let history = self.history.entry(agent.key.clone()).or_default();
             history.cpu.push_back(agent.cpu.round() as u64);
@@ -120,28 +148,111 @@ impl App {
             SortBy::Procs => self.agents.sort_by_key(|a| Reverse(a.members.len())),
             SortBy::Title => self.agents.sort_by_key(|a| a.title.to_lowercase()),
         }
-        // Keep the same agent selected after re-sorting.
+        self.rebuild_view();
+    }
+
+    pub fn query(&self) -> Query {
+        Query::new(&self.search)
+    }
+
+    /// Recomputes matches and visible rows after any change to the agents,
+    /// their order, the filters or the collapsed set.
+    pub fn rebuild_view(&mut self) {
+        let query = self.query();
+        self.matches = self
+            .agents
+            .iter()
+            .map(|agent| {
+                let in_project = self
+                    .project
+                    .as_ref()
+                    .is_none_or(|project| agent.project == *project);
+                in_project.then(|| query.match_agent(agent)).flatten()
+            })
+            .collect();
+        let shown: Vec<bool> = self.matches.iter().map(Option::is_some).collect();
+        self.view = tree::build(&self.agents, &shown, &self.collapsed);
+
+        // Keep the same agent selected. When the filter hides it, stay at
+        // the same position, clamped to the visible rows.
         let index = self
             .selected
             .as_ref()
-            .and_then(|key| self.agents.iter().position(|agent| agent.key == *key))
-            .or(if self.agents.is_empty() {
-                None
-            } else {
-                Some(0)
+            .and_then(|key| {
+                self.view
+                    .iter()
+                    .position(|row| self.agents[row.agent].key == *key)
+            })
+            .or_else(|| {
+                let last = self.view.len().checked_sub(1)?;
+                Some(self.table.selected().unwrap_or(0).min(last))
             });
         self.table.select(index);
-        self.selected = index.map(|i| self.agents[i].key.clone());
+        self.selected = index.map(|i| self.agents[self.view[i].agent].key.clone());
     }
 
     pub fn move_selection(&mut self, delta: isize) {
-        if self.agents.is_empty() {
+        if self.view.is_empty() {
             return;
         }
         let current = self.table.selected().unwrap_or(0) as isize;
-        let index = (current + delta).clamp(0, self.agents.len() as isize - 1) as usize;
+        let index = (current + delta).clamp(0, self.view.len() as isize - 1) as usize;
         self.table.select(Some(index));
-        self.selected = Some(self.agents[index].key.clone());
+        self.selected = Some(self.agents[self.view[index].agent].key.clone());
+    }
+
+    pub fn selected_row(&self) -> Option<&ViewRow> {
+        self.view.get(self.table.selected()?)
+    }
+
+    /// Folds or unfolds the selected row's child threads.
+    pub fn toggle_collapsed(&mut self) {
+        let Some(row) = self.selected_row() else {
+            return;
+        };
+        if !row.has_children {
+            return;
+        }
+        let key = self.agents[row.agent].key.clone();
+        if !self.collapsed.remove(&key) {
+            self.collapsed.insert(key);
+        }
+        self.rebuild_view();
+    }
+
+    /// Projects present now, sorted.
+    pub fn projects(&self) -> Vec<String> {
+        let mut projects: Vec<String> = self
+            .agents
+            .iter()
+            .map(|agent| agent.project.clone())
+            .collect();
+        projects.sort_by_key(|project| project.to_lowercase());
+        projects.dedup();
+        projects
+    }
+
+    /// Cycles all, then each project present, then all again.
+    pub fn next_project(&mut self) {
+        let projects = self.projects();
+        self.project = match &self.project {
+            None => projects.first().cloned(),
+            Some(current) => projects
+                .iter()
+                .position(|project| project == current)
+                .and_then(|index| projects.get(index + 1).cloned()),
+        };
+        self.rebuild_view();
+    }
+
+    pub fn set_search(&mut self, text: String) {
+        self.search = text;
+        self.rebuild_view();
+    }
+
+    /// Number of agents that pass the filters, not counting context rows.
+    pub fn match_count(&self) -> usize {
+        self.matches.iter().filter(|found| found.is_some()).count()
     }
 
     pub fn selected_agent(&self) -> Option<&Agent> {
