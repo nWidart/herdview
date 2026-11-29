@@ -3,7 +3,7 @@
 //!
 //! The TUI never waits on ai-ledger: a worker thread polls it once per
 //! refresh with the live session ids, and the UI reads the latest answer.
-//! ai-ledger is optional. When it does not answer, agent-top keeps the last
+//! ai-ledger is optional. When it does not answer, herdview keeps the last
 //! good answer, marks it stale after `STALE_AFTER` failed polls, and works
 //! on without it.
 
@@ -89,7 +89,7 @@ struct Client {
     base: String,
     agent: ureq::Agent,
     /// Set when `/api/agents` answered 404. It is tried again after
-    /// `REPROBE`, so an ai-ledger upgraded while agent-top runs is picked up.
+    /// `REPROBE`, so an ai-ledger upgraded while herdview runs is picked up.
     live_since: Option<Instant>,
 }
 

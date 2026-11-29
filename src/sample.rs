@@ -48,7 +48,7 @@ pub fn snapshot(sys: &System) -> Vec<Proc> {
         .collect()
 }
 
-/// The user that runs agent-top.
+/// The user that runs herdview.
 pub fn current_user(sys: &System) -> Option<Uid> {
     let pid = sysinfo::get_current_pid().ok()?;
     sys.process(pid)?.user_id().cloned()

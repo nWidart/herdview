@@ -41,8 +41,8 @@ pub fn now() -> u64 {
         .unwrap_or_default()
 }
 
-/// `$XDG_DATA_HOME/agent-top/history.sqlite`, else
-/// `~/.local/share/agent-top/history.sqlite`.
+/// `$XDG_DATA_HOME/herdview/history.sqlite`, else
+/// `~/.local/share/herdview/history.sqlite`.
 pub fn default_path() -> anyhow::Result<PathBuf> {
     let base = match std::env::var_os("XDG_DATA_HOME").filter(|v| !v.is_empty()) {
         Some(dir) => PathBuf::from(dir),
@@ -52,7 +52,7 @@ pub fn default_path() -> anyhow::Result<PathBuf> {
             PathBuf::from(home).join(".local/share")
         }
     };
-    Ok(base.join("agent-top/history.sqlite"))
+    Ok(base.join("herdview/history.sqlite"))
 }
 
 fn open(path: &Path) -> anyhow::Result<Connection> {
@@ -77,7 +77,7 @@ fn has_column(conn: &Connection, column: &str) -> rusqlite::Result<bool> {
     query.exists([column])
 }
 
-/// Adds the columns a log written by an older agent-top lacks.
+/// Adds the columns a log written by an older herdview lacks.
 fn migrate(conn: &Connection) -> rusqlite::Result<()> {
     for (column, kind) in ADDED_COLUMNS {
         if !has_column(conn, column)? {
@@ -305,7 +305,7 @@ fn render(rows: &mut [Usage], window: Duration) -> String {
 pub fn report(path: &Path, window: Duration) -> anyhow::Result<String> {
     if !path.exists() {
         anyhow::bail!(
-            "no history at {}; run agent-top --log first",
+            "no history at {}; run herdview --log first",
             path.display()
         );
     }
@@ -454,7 +454,7 @@ mod tests {
 
     #[test]
     fn migrates_a_log_without_cost_columns() {
-        let dir = std::env::temp_dir().join(format!("agent-top-migrate-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("herdview-migrate-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("history.sqlite");

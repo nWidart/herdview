@@ -105,7 +105,7 @@ mod tests {
     /// A fresh, empty directory under the system temp dir.
     fn temp_dir(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("agent-top-sessions-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("herdview-sessions-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -184,6 +184,6 @@ mod tests {
 
     #[test]
     fn missing_dir_is_empty() {
-        assert!(read(Path::new("/nonexistent/agent-top"), |_| Some(0)).is_empty());
+        assert!(read(Path::new("/nonexistent/herdview"), |_| Some(0)).is_empty());
     }
 }

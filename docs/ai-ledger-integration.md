@@ -1,18 +1,18 @@
 # Plan: get agent identity and transcript figures from ai-ledger, and stop reading T3's database
 
 Status: all four steps built. ai-ledger ships `/api/agents` with `parent_session` (ai-ledger
-PR #244), and agent-top no longer reads T3's database.
+PR #244), and herdview no longer reads T3's database.
 Written 2026-11-29.
 
 ## Goal
 
-agent-top shows what each agent costs the machine: CPU, memory, processes. ai-ledger
+herdview shows what each agent costs the machine: CPU, memory, processes. ai-ledger
 (`~/Sites/projects/ai-ledger`) shows what each agent does and costs in tokens, from its
 transcripts. One screen with both answers "this thread is at 400% CPU, has cost $3.20, is at 82%
 of its context and waits for approval".
 
 Second goal: remove `src/t3.rs` and every read of `~/.t3/userdata/statev2.sqlite`. That
-database is T3's internal schema, and it can change without notice. Today agent-top depends on
+database is T3's internal schema, and it can change without notice. Today herdview depends on
 four of its tables, its `payload_json` layout and its run statuses. ai-ledger is our own
 project, so the contract between the two tools is one we control.
 
@@ -22,7 +22,7 @@ Claude Code writes `~/.claude/sessions/<pid>.json` for each interactive `claude`
 on this machine:
 
 ```json
-{"pid":53010,"sessionId":"7d0e4aa5-…","cwd":"/Users/…/agent-top","startedAt":1795944645504,
+{"pid":53010,"sessionId":"7d0e4aa5-…","cwd":"/Users/…/herdview","startedAt":1795944645504,
  "procStart":"Sun Nov 29 09:30:45 2026","kind":"interactive","entrypoint":"t3-code",
  "name":"Atop Package Name Availability Check","status":"busy", …}
 ```
@@ -44,13 +44,13 @@ on this machine:
 
 Codex and Grok have no such file that we know of. See "Open questions".
 
-## What agent-top shows
+## What herdview shows
 
 New columns when ai-ledger answers: **Cost**, **Ctx** (context used, as a percentage of
 `window`), and a **State** taken from the transcript (`thinking`, `tool <name>`, `wait <tool>`,
 `you`, `idle`, `ended`). ai-ledger has no `approval` state: a likely approval wait is `wait`. The detail pane adds requests, errors, cache-read ratio, and the current tool.
 
-When ai-ledger is not running, those columns are hidden and nothing else changes. agent-top must
+When ai-ledger is not running, those columns are hidden and nothing else changes. herdview must
 never need ai-ledger to start.
 
 ## Where each field comes from today, and after
@@ -71,7 +71,7 @@ Claude agents. Only cost, context, transcript state and nesting need ai-ledger.
 ## Changes in ai-ledger
 
 `/api/live` lists only sessions with a line in the last 10 minutes (`live.ACTIVE`), and it
-returns more than agent-top needs. An idle agent with a running process would drop out of it.
+returns more than herdview needs. An idle agent with a running process would drop out of it.
 Add one small, read-only endpoint, made for this use:
 
 `GET /api/agents?sessions=<id>,<id>,…` returns, per session id asked for, whatever its age:
@@ -85,7 +85,7 @@ window, errors, parent_session` (the session that delegated to this one, or null
   child session it started. `store.py` already has `spawns` and `spawn(..., target=None)`.
   Check whether `target` already holds this.
 
-## Changes in agent-top
+## Changes in herdview
 
 1. New `src/sessions.rs`: reads `~/.claude/sessions/*.json` once per refresh. It keeps the files
    whose PID is alive and whose `procStart` matches, and returns `pid → SessionFile`. Add unit
@@ -116,7 +116,7 @@ window, errors, parent_session` (the session that delegated to this one, or null
   read until ai-ledger has it.
 - **Status:** T3's database also shows `input` (waiting for the user's answer) and
   `settled` or `archived`. Check that ai-ledger's state covers waiting for input. Settled and
-  archived threads have no process, so they never show in agent-top anyway.
+  archived threads have no process, so they never show in herdview anyway.
 - **Process without a file:** settled. `claude -p` does write a session file, with no `status`
   and a derived folder-style `name` (`nameSource: "derived"`), and deletes it on exit. Derived
   names are skipped, so the ai-ledger or T3 title wins.
@@ -125,8 +125,8 @@ window, errors, parent_session` (the session that delegated to this one, or null
 
 1. ai-ledger: the `/api/agents` endpoint, including `parent_session` or a stated reason it
    cannot be built. This goes as a separate PR in that repo.
-2. agent-top: `sessions.rs` and the new key. It works without ai-ledger and already replaces most
+2. herdview: `sessions.rs` and the new key. It works without ai-ledger and already replaces most
    of `t3.rs`.
-3. agent-top: `ledger.rs` and the new columns.
-4. agent-top: delete `t3.rs`, once steps 2 and 3 show the same titles, ages and statuses as
+3. herdview: `ledger.rs` and the new columns.
+4. herdview: delete `t3.rs`, once steps 2 and 3 show the same titles, ages and statuses as
    today for the live agents. Compare with a pyte screen capture before and after.

@@ -1,4 +1,4 @@
-//! agent-top: live CPU and memory per coding agent, grouped by Claude session.
+//! herdview: live CPU and memory per coding agent, grouped by Claude session.
 
 mod agents;
 mod app;
@@ -39,7 +39,7 @@ struct Cli {
     #[arg(long)]
     json: bool,
     /// Append per-agent samples to a SQLite file
-    /// [default: $XDG_DATA_HOME or ~/.local/share, then agent-top/history.sqlite].
+    /// [default: $XDG_DATA_HOME or ~/.local/share, then herdview/history.sqlite].
     /// With --report, read this file.
     #[arg(long, value_name = "PATH", num_args = 0..=1, conflicts_with_all = ["once", "json"])]
     log: Option<Option<PathBuf>>,

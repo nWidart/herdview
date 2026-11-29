@@ -84,7 +84,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     let agent_procs: usize = app.agents.iter().map(|agent| agent.members.len()).sum();
     let total_mem = app.sys.total_memory().max(1);
     let mut summary = vec![
-        Span::styled(" agent-top ", Style::new().black().on_cyan().bold()),
+        Span::styled(" herdview ", Style::new().black().on_cyan().bold()),
         Span::raw(format!(
             "  {} agents · {agent_procs} processes · agents use {:.0}% of {cores} cores and {} ({:.0}% of RAM)",
             app.agents

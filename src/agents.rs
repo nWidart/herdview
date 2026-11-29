@@ -512,7 +512,7 @@ mod tests {
             ("/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9/web/src", "ai-ledger"),
             ("/Users/me/Sites/mortise/.claude/worktrees/website", "mortise"),
             ("/Users/me/Sites/mortise/.claude/worktrees/website/docs", "mortise"),
-            ("/Users/me/Sites/agent-top", "agent-top"),
+            ("/Users/me/Sites/herdview", "herdview"),
             ("/Users/me/.t3/worktrees/", "worktrees"),
         ];
         for (cwd, project) in cases {
