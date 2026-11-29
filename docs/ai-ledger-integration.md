@@ -1,6 +1,7 @@
 # Plan: get agent identity and transcript figures from ai-ledger, and stop reading T3's database
 
-Status: proposal, not started. Written 2026-11-29.
+Status: steps 2 and 3 built; step 1 (ai-ledger `/api/agents`) in progress; step 4 not started.
+Written 2026-11-29.
 
 ## Goal
 
@@ -33,7 +34,8 @@ on this machine:
 - `entrypoint` tells T3 (`t3-code`), the desktop app (`claude-desktop`) and a plain terminal
   apart.
 - Files outlive their process: a file for a dead PID was present. A file counts only when its
-  PID is alive and `procStart` matches the process's start time. This is the same PID-reuse
+  PID is alive and `procStart` matches the process's start time. `procStart` is in UTC, not
+  local time, and equals `startedAt` / 1000. This is the same PID-reuse
   rule that the kill path uses.
 - The session id is stable across T3 turns, though T3 starts a new `claude` process for each
   turn. ai-ledger's `first_ts` for the "Cloud Roadmap" session was 10 hours old, matching the
@@ -44,8 +46,8 @@ Codex and Grok have no such file that we know of. See "Open questions".
 ## What agent-top shows
 
 New columns when ai-ledger answers: **Cost**, **Ctx** (context used, as a percentage of
-`window`), and a **State** taken from the transcript (`thinking`, `tool <name>`, `approval`,
-`idle`). The detail pane adds requests, errors, cache-read ratio, and the current tool.
+`window`), and a **State** taken from the transcript (`thinking`, `tool <name>`, `wait <tool>`,
+`you`, `idle`, `ended`). ai-ledger has no `approval` state: a likely approval wait is `wait`. The detail pane adds requests, errors, cache-read ratio, and the current tool.
 
 When ai-ledger is not running, those columns are hidden and nothing else changes. agent-top must
 never need ai-ledger to start.
@@ -58,7 +60,7 @@ never need ai-ledger to start.
 | Title | `orchestration_v2_projection_threads.title` | Session file `name`, else ai-ledger `title`, else `(outside T3) <folder>` as today |
 | Project | `projection_projects.title` | ai-ledger `project`, else the folder name |
 | Age | thread `created_at` | ai-ledger `first_ts`, else the session file's `startedAt`, else the process start |
-| Status | `orchestration_v2_projection_runs` and `runtime_requests` | Session file `status` (busy or idle), refined by ai-ledger `state.kind` (thinking, tool, approval) |
+| Status | `orchestration_v2_projection_runs` and `runtime_requests` | Session file `status` (busy or idle), refined by ai-ledger `state.kind` (thinking, tool, wait, you, idle, ended) |
 | Nesting of delegates | `payload_json.$.lineage.parentThreadId` | ai-ledger, if it can link a `mcp__t3-code__delegate_task` call to the child session (see "Open questions"). Otherwise nesting is dropped. |
 | Cost, context, requests, errors | — | ai-ledger |
 
@@ -114,8 +116,9 @@ window, errors, parent_session` (the session that delegated to this one, or null
 - **Status:** T3's database also shows `input` (waiting for the user's answer) and
   `settled` or `archived`. Check that ai-ledger's state covers waiting for input. Settled and
   archived threads have no process, so they never show in agent-top anyway.
-- **Process without a file:** `claude -p` (non-interactive) may not write a session file.
-  Check this; its fallback is the T3 thread id or the PID, as today.
+- **Process without a file:** settled. `claude -p` does write a session file, with no `status`
+  and a derived folder-style `name` (`nameSource: "derived"`), and deletes it on exit. Derived
+  names are skipped, so the ai-ledger or T3 title wins.
 
 ## Order of work
 
