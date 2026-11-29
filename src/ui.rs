@@ -6,6 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use ratatui::prelude::*;
 use ratatui::widgets::{Block, Cell, Gauge, Paragraph, Row, Sparkline, Table};
 
+use crate::agents::AgentKey;
 use crate::app::App;
 
 fn fmt_mem(bytes: u64) -> String {
@@ -62,10 +63,14 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     let mut summary = vec![
         Span::styled(" agent-top ", Style::new().black().on_cyan().bold()),
         Span::raw(format!(
-            "  {} agents · {agent_procs} processes · agents use {:.0}% of {cores} cores and {}",
-            app.agents.len(),
+            "  {} agents · {agent_procs} processes · agents use {:.0}% of {cores} cores and {} ({:.0}% of RAM)",
+            app.agents
+                .iter()
+                .filter(|agent| agent.key != AgentKey::Orphans)
+                .count(),
             agent_cpu / cores as f32,
             fmt_mem(agent_mem),
+            agent_mem as f64 * 100.0 / total_mem as f64,
         )),
     ];
     if !app.titles.available() {

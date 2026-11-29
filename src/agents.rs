@@ -1,14 +1,45 @@
 //! Groups the process table into agents: each top-level `claude` or `codex`
 //! process plus all of its descendants. An agent started by another agent
-//! (a nested CLI or helper) counts toward its parent's row.
+//! (a nested CLI or helper) counts toward its parent's row. Helpers that
+//! outlived their agent are gathered into one extra orphans row.
 
 use std::collections::HashMap;
 use std::path::Path;
+
+use sysinfo::Uid;
 
 use crate::sample::Proc;
 use crate::t3::ThreadInfo;
 
 const AGENT_NAMES: [&str; 2] = ["claude", "codex"];
+
+/// PID of launchd, which adopts a process whose parent exits.
+const LAUNCHD: u32 = 1;
+/// Interpreters and launchers that MCP servers run under.
+const TOOL_RUNTIMES: [&str; 9] = [
+    "node", "npx", "npm", "bun", "bunx", "deno", "uv", "uvx", "python",
+];
+/// Command-line fragments that mark an MCP server.
+const MCP_MARKERS: [&str; 2] = ["mcp", "@modelcontextprotocol"];
+/// Command-line fragments that mark a file or package owned by an agent.
+const AGENT_PATHS: [&str; 5] = [
+    "@anthropic-ai/claude-code",
+    "@openai/codex",
+    "/.claude/",
+    "/.codex/",
+    "/.t3/worktrees/",
+];
+/// Command-line fragments of app bundles and system daemons.
+const SYSTEM_MARKERS: [&str; 8] = [
+    ".app/Contents/",
+    ".xpc/",
+    "/System/",
+    "/usr/libexec/",
+    "/usr/sbin/",
+    "/Library/LaunchAgents/",
+    "/Library/LaunchDaemons/",
+    "--daemon",
+];
 
 /// Identifies a row across refreshes. T3 starts a new `claude` process for
 /// each turn, so a T3 agent is keyed by its thread, not by its root PID.
@@ -18,6 +49,8 @@ pub enum AgentKey {
     /// A second live root process for a thread that already has a row.
     ThreadPid(String, u32),
     Pid(u32),
+    /// All orphaned helper processes, in one row.
+    Orphans,
 }
 
 pub struct Member {
@@ -87,10 +120,7 @@ fn basename(path: &str) -> String {
         .unwrap_or_else(|| path.to_owned())
 }
 
-/// Builds one row per top-level agent. `lookup` resolves a T3 thread id to
-/// its titles and creation time.
-pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo>) -> Vec<Agent> {
-    let processes: HashMap<u32, &Proc> = procs.iter().map(|p| (p.pid, p)).collect();
+fn children_of(procs: &[Proc]) -> HashMap<u32, Vec<u32>> {
     let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
     for process in procs {
         if let Some(parent) = process.parent {
@@ -100,6 +130,107 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo
     for list in children.values_mut() {
         list.sort();
     }
+    children
+}
+
+/// Appends `root` and the descendants that `include` accepts, depth first.
+/// A rejected process hides its whole subtree.
+fn push_subtree(
+    members: &mut Vec<Member>,
+    processes: &HashMap<u32, &Proc>,
+    children: &HashMap<u32, Vec<u32>>,
+    root: u32,
+    include: impl Fn(&Proc) -> bool,
+) {
+    let mut stack = vec![(root, 0usize)];
+    while let Some((member_pid, depth)) = stack.pop() {
+        let Some(member) = processes.get(&member_pid) else {
+            continue;
+        };
+        if depth > 0 && !include(member) {
+            continue;
+        }
+        members.push(Member {
+            pid: member_pid,
+            start_time: member.start_time,
+            depth,
+            name: member.name.clone(),
+            cpu: member.cpu,
+            mem: member.mem,
+        });
+        if let Some(kids) = children.get(&member_pid) {
+            stack.extend(kids.iter().rev().map(|kid| (*kid, depth + 1)));
+        }
+    }
+}
+
+/// Whether `process` looks like a helper an agent started and then left
+/// behind. Every launchd-started app and daemon also has PPID 1, so the
+/// test is narrow: adopted by launchd, owned by `user`, an MCP server or
+/// agent helper by name or command line, and not an app bundle or daemon.
+/// Agent processes themselves are excluded because they get their own row.
+pub fn is_orphaned_helper(process: &Proc, user: &Uid) -> bool {
+    if process.parent != Some(LAUNCHD)
+        || process.user.as_ref() != Some(user)
+        || agent_kind(process).is_some()
+    {
+        return false;
+    }
+    let cmd = process.cmd.join(" ");
+    if SYSTEM_MARKERS.iter().any(|marker| cmd.contains(marker)) {
+        return false;
+    }
+    let name = process.name.to_lowercase();
+    let agent_helper = AGENT_NAMES.iter().any(|agent| name.starts_with(agent))
+        || AGENT_PATHS.iter().any(|path| cmd.contains(path));
+    let runtime = TOOL_RUNTIMES
+        .iter()
+        .any(|runtime| name == *runtime || (*runtime == "python" && name.starts_with(runtime)));
+    let lower = cmd.to_lowercase();
+    let mcp_server = runtime && MCP_MARKERS.iter().any(|marker| lower.contains(marker));
+    agent_helper || mcp_server
+}
+
+/// Gathers orphaned helpers of `user` and their descendants into one row,
+/// or `None` when there are none.
+pub fn orphans(procs: &[Proc], user: Option<&Uid>) -> Option<Agent> {
+    let user = user?;
+    let processes: HashMap<u32, &Proc> = procs.iter().map(|p| (p.pid, p)).collect();
+    let children = children_of(procs);
+    let mut roots: Vec<&Proc> = procs
+        .iter()
+        .filter(|p| is_orphaned_helper(p, user))
+        .collect();
+    if roots.is_empty() {
+        return None;
+    }
+    roots.sort_by_key(|p| (p.start_time, p.pid));
+
+    let mut members = Vec::new();
+    for root in &roots {
+        // An agent below an orphan already has its own row.
+        push_subtree(&mut members, &processes, &children, root.pid, |p| {
+            agent_kind(p).is_none()
+        });
+    }
+    Some(Agent {
+        key: AgentKey::Orphans,
+        kind: "orphans",
+        title: format!("(orphaned) {} processes", members.len()),
+        project: "—".to_owned(),
+        model: String::new(),
+        since: roots[0].start_time,
+        cpu: members.iter().map(|m| m.cpu).sum(),
+        mem: members.iter().map(|m| m.mem).sum(),
+        members,
+    })
+}
+
+/// Builds one row per top-level agent. `lookup` resolves a T3 thread id to
+/// its titles and creation time.
+pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo>) -> Vec<Agent> {
+    let processes: HashMap<u32, &Proc> = procs.iter().map(|p| (p.pid, p)).collect();
+    let children = children_of(procs);
 
     let mut roots: Vec<&Proc> = procs
         .iter()
@@ -113,23 +244,7 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo
         let kind = agent_kind(process).unwrap_or_default();
 
         let mut members = Vec::new();
-        let mut stack = vec![(process.pid, 0usize)];
-        while let Some((member_pid, depth)) = stack.pop() {
-            let Some(member) = processes.get(&member_pid) else {
-                continue;
-            };
-            members.push(Member {
-                pid: member_pid,
-                start_time: member.start_time,
-                depth,
-                name: member.name.clone(),
-                cpu: member.cpu,
-                mem: member.mem,
-            });
-            if let Some(kids) = children.get(&member_pid) {
-                stack.extend(kids.iter().rev().map(|kid| (*kid, depth + 1)));
-            }
-        }
+        push_subtree(&mut members, &processes, &children, process.pid, |_| true);
 
         let cmd = &process.cmd;
         let workdir = arg_value(cmd, "--add-dir")
@@ -352,5 +467,141 @@ mod tests {
                 &AgentKey::ThreadPid("t".to_owned(), 10)
             ]
         );
+    }
+
+    fn me() -> Uid {
+        "501".parse().unwrap()
+    }
+
+    /// A process adopted by launchd and owned by `me()`.
+    fn adopted(pid: u32, name: &str, cmd: &[&str]) -> Proc {
+        Proc {
+            parent: Some(LAUNCHD),
+            cmd: cmd.iter().map(|a| (*a).to_owned()).collect(),
+            user: Some(me()),
+            ..proc(pid, Some(LAUNCHD), name)
+        }
+    }
+
+    #[test]
+    fn orphaned_helpers_are_flagged() {
+        for p in [
+            adopted(
+                10,
+                "node",
+                &[
+                    "node",
+                    "/Users/me/.npm/_npx/x/node_modules/.bin/mcp-server-github",
+                ],
+            ),
+            adopted(
+                11,
+                "npx",
+                &[
+                    "npx",
+                    "-y",
+                    "@modelcontextprotocol/server-filesystem",
+                    "/tmp",
+                ],
+            ),
+            adopted(12, "uvx", &["uvx", "mcp-server-fetch"]),
+            adopted(13, "python3.12", &["python3", "-m", "serena_mcp"]),
+            adopted(
+                14,
+                "node",
+                &["node", "/Users/me/.claude/plugins/foo/server.js"],
+            ),
+            adopted(
+                15,
+                "node",
+                &[
+                    "node",
+                    "/Users/me/code/.claude/worktrees/x/node_modules/.bin/astro",
+                    "preview",
+                ],
+            ),
+            adopted(16, "claude-helper", &["claude-helper"]),
+        ] {
+            assert!(is_orphaned_helper(&p, &me()), "{:?}", p.cmd);
+        }
+    }
+
+    #[test]
+    fn apps_daemons_and_others_are_not_orphans() {
+        let mut foreign = adopted(20, "node", &["node", "mcp-server"]);
+        foreign.user = Some("502".parse().unwrap());
+        let mut parented = adopted(21, "node", &["node", "mcp-server"]);
+        parented.parent = Some(300);
+        for p in [
+            foreign,
+            parented,
+            adopted(
+                22,
+                "node",
+                &["/Applications/Foo.app/Contents/MacOS/node", "mcp"],
+            ),
+            adopted(
+                23,
+                "Claude Helper",
+                &[
+                    "/Applications/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper",
+                ],
+            ),
+            adopted(24, "mcpd", &["/usr/libexec/mcpd"]),
+            adopted(25, "cloudphotod", &["cloudphotod"]),
+            adopted(
+                26,
+                "gpg-agent",
+                &["gpg-agent", "--homedir", "/Users/me/.gnupg", "--daemon"],
+            ),
+            adopted(
+                27,
+                "node",
+                &[
+                    "node",
+                    "/Users/me/site/node_modules/astro/bin/astro.mjs",
+                    "preview",
+                ],
+            ),
+            adopted(28, "python3", &["python3", "-m", "http.server"]),
+            adopted(29, "ssh-agent", &["/usr/bin/ssh-agent", "-l"]),
+            adopted(30, "claude", &["claude", "--model", "opus"]),
+        ] {
+            assert!(!is_orphaned_helper(&p, &me()), "{:?}", p.cmd);
+        }
+    }
+
+    #[test]
+    fn orphans_row_holds_helpers_and_descendants() {
+        let procs = [
+            proc(1, None, "launchd"),
+            adopted(40, "node", &["node", "mcp-server-a"]),
+            proc(41, Some(40), "node"),
+            proc(42, Some(41), "rg"),
+            adopted(30, "uvx", &["uvx", "mcp-server-fetch"]),
+            proc(43, Some(40), "claude"),
+            proc(44, Some(43), "zsh"),
+            adopted(50, "cloudphotod", &["cloudphotod"]),
+            proc(51, Some(50), "node"),
+        ];
+        let row = orphans(&procs, Some(&me())).unwrap();
+        let order: Vec<(u32, usize)> = row.members.iter().map(|m| (m.pid, m.depth)).collect();
+        assert_eq!(order, [(30, 0), (40, 0), (41, 1), (42, 2)]);
+        assert_eq!(row.key, AgentKey::Orphans);
+        assert_eq!(row.title, "(orphaned) 4 processes");
+        assert_eq!(row.mem, 400);
+        assert_eq!(row.since, 1_030);
+
+        // The agent below the orphan keeps its own row.
+        let agents = collect(&procs, no_titles);
+        assert_eq!(agents.len(), 1);
+        assert_eq!(agents[0].key, AgentKey::Pid(43));
+    }
+
+    #[test]
+    fn no_orphans_row_without_helpers_or_user() {
+        let procs = [adopted(40, "node", &["node", "mcp-server-a"])];
+        assert!(orphans(&procs, None).is_none());
+        assert!(orphans(&[adopted(50, "cloudphotod", &[])], Some(&me())).is_none());
     }
 }

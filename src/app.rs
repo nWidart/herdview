@@ -67,6 +67,7 @@ fn refresh_kind() -> ProcessRefreshKind {
         .with_cmd(UpdateKind::OnlyIfNotSet)
         .with_environ(UpdateKind::OnlyIfNotSet)
         .with_cwd(UpdateKind::OnlyIfNotSet)
+        .with_user(UpdateKind::OnlyIfNotSet)
 }
 
 impl App {
@@ -98,6 +99,8 @@ impl App {
         self.sys.refresh_memory();
         let procs = sample::snapshot(&self.sys);
         self.agents = agents::collect(&procs, |id| self.titles.lookup(id));
+        let user = sample::current_user(&self.sys);
+        self.agents.extend(agents::orphans(&procs, user.as_ref()));
 
         self.history
             .retain(|key, _| self.agents.iter().any(|agent| agent.key == *key));
