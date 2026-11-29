@@ -112,7 +112,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     if !query.is_empty() {
         summary.push(Span::styled(
             format!(
-                "  filter \"{}\": {} of {} agents",
+                "  filter \"{}\": {} of {} rows",
                 app.search.trim(),
                 app.match_count(),
                 app.agents.len()
