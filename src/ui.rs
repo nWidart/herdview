@@ -248,7 +248,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     });
     let mut title = format!(" Agents · sorted by {} ", app.sort.label());
     if let Some(project) = &app.project {
-        title.push_str(&format!("· project {project} "));
+        title.push_str(&format!("· project {project} (p next, Esc all) "));
     }
     if app.follow_top {
         title.push_str("· following top ");
@@ -296,6 +296,8 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
         ];
         if !query.is_empty() {
             keys.push(("m", "matches only"));
+        }
+        if !query.is_empty() || app.project.is_some() {
             keys.push(("Esc", "clear filter"));
         }
         keys.extend([

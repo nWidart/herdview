@@ -79,9 +79,9 @@ Activity Monitor.
 | `f`           | Follow the top row, so the top consumer stays selected                       |
 | `s`           | Change the sort: CPU, memory, processes, title                               |
 | `/`           | Search process names, command lines, titles and projects                     |
-| `Esc`         | Clear the search, or quit when there is none                                 |
+| `Esc`         | Clear the search, then the project filter, then quit                         |
 | `m`           | Show only matching processes in the detail pane                              |
-| `p`           | Cycle through projects                                                       |
+| `p`           | Show one project only; press again for the next, past the last for all       |
 | `Enter` / `Space` | Collapse or expand a parent session's delegated sessions                 |
 | `x`           | Terminate the selected agent's processes with SIGTERM, after a `y` confirmation |
 | `q`           | Quit                                                                         |

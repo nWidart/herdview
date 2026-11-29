@@ -173,8 +173,9 @@ fn main() -> anyhow::Result<()> {
                     continue;
                 }
                 match key.code {
-                    // Esc clears an active filter first, then quits.
+                    // Esc clears the search, then the project filter, then quits.
                     KeyCode::Esc if !app.search.is_empty() => app.set_search(String::new()),
+                    KeyCode::Esc if app.project.is_some() => app.clear_project(),
                     KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
                     KeyCode::Char('/') => app.editing_search = true,
                     KeyCode::Char('p') => app.next_project(),

@@ -300,6 +300,11 @@ impl App {
         self.rebuild_view();
     }
 
+    pub fn clear_project(&mut self) {
+        self.project = None;
+        self.rebuild_view();
+    }
+
     pub fn set_search(&mut self, text: String) {
         self.search = text;
         self.rebuild_view();
