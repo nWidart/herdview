@@ -73,6 +73,7 @@ fn main() -> anyhow::Result<()> {
                     KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
                     KeyCode::Char('/') => app.editing_search = true,
                     KeyCode::Char('p') => app.next_project(),
+                    KeyCode::Char('f') => app.toggle_follow_top(),
                     KeyCode::Char('m') => app.matches_only = !app.matches_only,
                     KeyCode::Enter | KeyCode::Char(' ') => app.toggle_collapsed(),
                     KeyCode::Down | KeyCode::Char('j') => app.move_selection(1),

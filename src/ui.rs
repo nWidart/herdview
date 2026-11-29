@@ -235,6 +235,9 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
     if let Some(project) = &app.project {
         title.push_str(&format!("· project {project} "));
     }
+    if app.follow_top {
+        title.push_str("· following top ");
+    }
     let table = Table::new(rows, widths)
         .header(header)
         .row_highlight_style(Style::new().reversed())
@@ -274,7 +277,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             keys.push(("m", "matches only"));
             keys.push(("Esc", "clear filter"));
         }
-        keys.extend([("s", "sort"), ("x", "terminate agent"), ("q", "quit")]);
+        keys.extend([("s", "sort"), ("f", "follow top"), ("x", "terminate agent"), ("q", "quit")]);
         let mut line = key_help(&keys);
         line.push(Span::styled(
             format!("  {}", app.status),

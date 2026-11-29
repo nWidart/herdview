@@ -70,6 +70,8 @@ pub struct App {
     pub collapsed: HashSet<AgentKey>,
     /// The process tree shows only matches and their ancestors.
     pub matches_only: bool,
+    /// Keeps the selection on the first row, the top consumer.
+    pub follow_top: bool,
     /// Per agent, parallel to `agents`: `Some` when it passes both filters.
     pub matches: Vec<Option<AgentMatch>>,
     /// The visible table rows, in display order.
@@ -108,6 +110,7 @@ impl App {
             project: None,
             collapsed: HashSet::new(),
             matches_only: false,
+            follow_top: false,
             matches: Vec::new(),
             view: Vec::new(),
         };
@@ -176,25 +179,33 @@ impl App {
         let shown: Vec<bool> = self.matches.iter().map(Option::is_some).collect();
         self.view = tree::build(&self.agents, &shown, &self.collapsed);
 
-        // Keep the same agent selected. When the filter hides it, stay at
-        // the same position, clamped to the visible rows.
-        let index = self
-            .selected
-            .as_ref()
-            .and_then(|key| {
-                self.view
-                    .iter()
-                    .position(|row| self.agents[row.agent].key == *key)
-            })
-            .or_else(|| {
+        let kept = self.selected.as_ref().and_then(|key| {
+            self.view
+                .iter()
+                .position(|row| self.agents[row.agent].key == *key)
+        });
+        // A pending kill must never move to another agent.
+        if self.confirm_kill && kept.is_none() {
+            self.confirm_kill = false;
+            self.status = "Selected agent is gone, terminate cancelled".to_owned();
+        }
+        // Follow the top row, except while a kill waits for confirmation.
+        // Otherwise keep the same agent selected. When the filter hides it,
+        // stay at the same position, clamped to the visible rows.
+        let index = if self.follow_top && !self.confirm_kill && !self.view.is_empty() {
+            Some(0)
+        } else {
+            kept.or_else(|| {
                 let last = self.view.len().checked_sub(1)?;
                 Some(self.table.selected().unwrap_or(0).min(last))
-            });
+            })
+        };
         self.table.select(index);
         self.selected = index.map(|i| self.agents[self.view[i].agent].key.clone());
     }
 
     pub fn move_selection(&mut self, delta: isize) {
+        self.follow_top = false;
         if self.view.is_empty() {
             return;
         }
@@ -202,6 +213,11 @@ impl App {
         let index = (current + delta).clamp(0, self.view.len() as isize - 1) as usize;
         self.table.select(Some(index));
         self.selected = Some(self.agents[self.view[index].agent].key.clone());
+    }
+
+    pub fn toggle_follow_top(&mut self) {
+        self.follow_top = !self.follow_top;
+        self.rebuild_view();
     }
 
     pub fn selected_row(&self) -> Option<&ViewRow> {
