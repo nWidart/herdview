@@ -5,7 +5,8 @@ edition = "2024"
 rust-version = "1.88"
 description = "Live CPU and memory per coding agent, in your terminal"
 license = "MIT"
-repository = "https://github.com/nwidart/herdview"
+repository = "https://github.com/nWidart/herdview"
+homepage = "https://github.com/nWidart/herdview"
 readme = "README.md"
 keywords = ["tui", "claude", "codex", "agents", "monitor"]
 categories = ["command-line-utilities"]
@@ -23,3 +24,8 @@ ureq = { version = "3.5.2", default-features = false }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"

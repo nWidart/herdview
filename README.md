@@ -13,11 +13,24 @@ Built for macOS. On other platforms, memory is plain RSS.
 
 ## Install
 
-Needs Rust 1.88 or later.
+Homebrew, on macOS or Linux:
 
 ```sh
-cargo install --path .
-herdview
+brew install nwidart/tap/herdview
+```
+
+Or the install script, which puts `herdview` in `~/.cargo/bin`:
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/nWidart/herdview/releases/latest/download/herdview-installer.sh | sh
+```
+
+Prebuilt binaries for Apple Silicon, Intel Macs and Linux (x86_64, arm64) are on the [releases page](https://github.com/nWidart/herdview/releases).
+
+From source, with Rust 1.88 or later:
+
+```sh
+cargo install --git https://github.com/nWidart/herdview
 ```
 
 ## The screen
@@ -124,6 +137,17 @@ cargo test screenshot -- --ignored   # redraw docs/screenshot.svg
 ```
 
 The screenshot uses made-up agents.
+
+### Releasing
+
+[dist](https://github.com/axodotdev/cargo-dist) builds the release. Bump `version` in `Cargo.toml`, then push a matching tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The release workflow builds the binaries, creates the GitHub release and updates the formula in [nWidart/homebrew-tap](https://github.com/nWidart/homebrew-tap). It needs a `HOMEBREW_TAP_TOKEN` secret with write access to that repository.
 
 ## License
 
