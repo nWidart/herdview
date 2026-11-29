@@ -19,7 +19,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use clap::Parser;
-use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
+use ratatui::crossterm::event::{
+    self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind, KeyModifiers,
+    MouseButton, MouseEventKind,
+};
+use ratatui::crossterm::execute;
 use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
 
 use app::App;
@@ -81,6 +85,16 @@ impl Cli {
     }
 }
 
+/// Turns mouse reporting off when dropped, also when unwinding from a panic,
+/// so the shell gets plain mouse input back.
+struct MouseCapture;
+
+impl Drop for MouseCapture {
+    fn drop(&mut self) {
+        let _ = execute!(std::io::stdout(), DisableMouseCapture);
+    }
+}
+
 /// Records the latest refresh. A write error goes to the status line and
 /// clears once a later write succeeds.
 fn log_refresh(app: &mut App, log: &mut HistoryLog) {
@@ -134,12 +148,30 @@ fn main() -> anyhow::Result<()> {
         return Ok(());
     }
     let result = ratatui::run(|terminal| -> anyhow::Result<()> {
+        execute!(std::io::stdout(), EnableMouseCapture)?;
+        let _mouse = MouseCapture;
         let mut last_refresh = Instant::now();
         loop {
             terminal.draw(|frame| ui::draw(frame, &mut app))?;
-            if event::poll(REFRESH.saturating_sub(last_refresh.elapsed()))?
-                && let Event::Key(key) = event::read()?
+            let event = if event::poll(REFRESH.saturating_sub(last_refresh.elapsed()))? {
+                Some(event::read()?)
+            } else {
+                None
+            };
+            // The kill prompt waits for a key, so the mouse cannot change
+            // the selection under it.
+            if let Some(Event::Mouse(mouse)) = event
+                && app.kill.is_none()
             {
+                let (column, row) = (mouse.column, mouse.row);
+                match mouse.kind {
+                    MouseEventKind::ScrollDown => app.scroll(column, row, 1),
+                    MouseEventKind::ScrollUp => app.scroll(column, row, -1),
+                    MouseEventKind::Down(MouseButton::Left) => app.click(column, row),
+                    _ => {}
+                }
+            }
+            if let Some(Event::Key(key)) = event {
                 if key.kind != KeyEventKind::Press {
                     continue;
                 }
