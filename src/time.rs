@@ -87,6 +87,23 @@ pub fn parse_ctime_utc(text: &str) -> Option<u64> {
     u64::try_from(secs).ok()
 }
 
+/// The wall clock as `HH:MM:SS`, in local time where the platform says.
+pub fn clock(epoch_secs: u64) -> String {
+    #[cfg(unix)]
+    {
+        let secs = epoch_secs as libc::time_t;
+        let mut tm = std::mem::MaybeUninit::<libc::tm>::uninit();
+        // SAFETY: both pointers are valid; localtime_r fills `tm` on success.
+        if !unsafe { libc::localtime_r(&secs, tm.as_mut_ptr()) }.is_null() {
+            // SAFETY: localtime_r returned non-null, so `tm` is initialized.
+            let tm = unsafe { tm.assume_init() };
+            return format!("{:02}:{:02}:{:02}", tm.tm_hour, tm.tm_min, tm.tm_sec);
+        }
+    }
+    let day = epoch_secs % 86_400;
+    format!("{:02}:{:02}:{:02}", day / 3_600, day / 60 % 60, day % 60)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

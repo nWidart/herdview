@@ -21,5 +21,5 @@ signal-hook = "0.4.6"
 sysinfo = "0.40.4"
 ureq = { version = "3.5.2", default-features = false }
 
-[target.'cfg(target_os = "macos")'.dependencies]
+[target.'cfg(unix)'.dependencies]
 libc = "0.2.191"
