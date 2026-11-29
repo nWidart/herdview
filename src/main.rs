@@ -8,6 +8,7 @@ mod ledger;
 mod report;
 mod sample;
 mod sessions;
+mod theme;
 mod time;
 mod tree;
 mod ui;
@@ -25,7 +26,7 @@ use app::App;
 use history::HistoryLog;
 use ledger::Ledger;
 
-const REFRESH: Duration = Duration::from_secs(2);
+pub(crate) const REFRESH: Duration = Duration::from_secs(2);
 const LOG_ERROR: &str = "history log: ";
 
 /// Live CPU and memory per coding agent (claude, codex).

@@ -1,458 +1,340 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1065.6000000000001" height="492" viewBox="0 0 1065.6000000000001 492" font-family="SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" text-rendering="geometricPrecision">
 <rect width="100%" height="100%" rx="8" fill="#0d1117"/>
-<rect x="12.0" y="12" width="84.0" height="18" fill="#39c5cf"/>
-<text x="12.0" y="25.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#0d1117" font-weight="bold"> herdview </text>
-<text x="96.0" y="25.5" textLength="957.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">  5 agents · 13 processes · agents use 31% of 12 cores and 4.2G (12% of RAM)                                      </text>
-<rect x="12.0" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="20.4" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="28.8" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="37.2" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="45.6" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="54.0" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="62.4" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="70.8" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="79.2" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="87.6" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="96.0" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="104.4" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="112.8" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="121.2" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="129.6" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="138.0" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="146.4" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="154.8" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="163.2" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="171.6" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="180.0" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="188.4" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="196.8" y="30.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="205.2" y="30" width="16.8" height="18" fill="#3fb950"/>
-<text x="205.2" y="43.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">sy</text>
-<text x="222.0" y="43.5" textLength="302.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3fb950">stem CPU 41%                        </text>
-<rect x="541.2" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="549.6" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="558.0" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="566.4" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="574.8" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="583.2" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="591.6" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="600.0" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="608.4" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="616.8" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="625.2" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="633.6" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="642.0" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="650.4" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="658.8" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="667.2" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="675.6" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="684.0" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="692.4" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="700.8" y="30.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="709.2" y="30" width="159.6" height="18" fill="#58a6ff"/>
-<text x="709.2" y="43.5" textLength="159.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">memory 23.0G / 36.0</text>
-<text x="868.8" y="43.5" textLength="184.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#58a6ff">G                     </text>
-<text x="12.0" y="61.5" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">┌ Agents · sorted by cpu ──────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
-<rect x="15.6" y="66" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="79.5" textLength="1024.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9" font-weight="bold" text-decoration="underline">Thread                                State          Project      Agent                Procs CPU%    Memory    Ctx Age    </text>
-<rect x="1048.8" y="66" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="84" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="20.4" y="84" width="319.2" height="18" fill="#c9d1d9"/>
-<text x="20.4" y="97.5" textLength="319.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#0d1117">▾ Add rate limiting to the API        </text>
-<rect x="339.6" y="84" width="117.6" height="18" fill="#3fb950"/>
-<text x="339.6" y="97.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#0d1117">tool Bash     </text>
-<rect x="457.2" y="84" width="344.4" height="18" fill="#c9d1d9"/>
-<text x="457.2" y="97.5" textLength="344.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#0d1117"> orbit        claude opus-5-5          6 </text>
-<rect x="801.6" y="84" width="58.8" height="18" fill="#ff7b72"/>
-<text x="801.6" y="97.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#0d1117" font-weight="bold">  288.9</text>
-<rect x="860.4" y="84" width="184.8" height="18" fill="#c9d1d9"/>
-<text x="860.4" y="97.5" textLength="184.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#0d1117">     2.6G  61%   1h35m</text>
-<rect x="1048.8" y="84" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="102" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="115.5" textLength="319.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">└ Review the rate limiter             </text>
-<text x="339.6" y="115.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3fb950">thinking      </text>
-<text x="457.2" y="115.5" textLength="588.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> orbit        claude sonnet-5-5        2    14.6     320M  22%     12m</text>
-<rect x="1048.8" y="102" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="120" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="133.5" textLength="319.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">Fix flaky checkout test               </text>
-<text x="339.6" y="133.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bc8cff" font-weight="bold">wait Edit     </text>
-<text x="457.2" y="133.5" textLength="344.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> webshop      claude opus-5-5          3 </text>
-<text x="801.6" y="133.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#d29922">   66.0</text>
-<text x="860.4" y="133.5" textLength="184.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">    1016M  38%     41m</text>
-<rect x="1048.8" y="120" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="138" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="151.5" textLength="1024.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">(outside T3) webshop                                 webshop      codex                    1     0.6      64M        1h00m</text>
-<rect x="1048.8" y="138" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="156" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="169.5" textLength="319.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">Draft release notes                   </text>
-<text x="339.6" y="169.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#6e7681">you           </text>
-<text x="457.2" y="169.5" textLength="588.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> docs-site    claude haiku-5-5         1     0.1     180M   9%   3h50m</text>
-<rect x="1048.8" y="156" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="174" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="174" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="192" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="192" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="210" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="210" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="228" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="228" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="246" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="246" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="12.0" y="277.5" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="12.0" y="295.5" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">┌ Processes · Add rate limiting to the API ────────────────────────┐┌ CPU 289% · peak 285% ────────────────────────────────┐</text>
-<rect x="15.6" y="300" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="313.5" textLength="554.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9" font-weight="bold">Process                                     PID     CPU%   Memory </text>
-<rect x="578.4" y="300" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="586.8" y="300" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="591.6" y="315.8" width="8.4" height="2.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="726.0" y="315.8" width="8.4" height="2.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="734.4" y="313.5" width="8.4" height="4.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="742.8" y="311.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="751.2" y="309.0" width="8.4" height="9.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="759.6" y="309.0" width="8.4" height="9.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="768.0" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="776.4" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="784.8" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="793.2" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="801.6" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="810.0" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="818.4" y="309.0" width="8.4" height="9.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="826.8" y="311.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="835.2" y="311.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="843.6" y="313.5" width="8.4" height="4.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="852.0" y="315.8" width="8.4" height="2.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="944.4" y="315.8" width="8.4" height="2.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="952.8" y="313.5" width="8.4" height="4.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="961.2" y="311.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="969.6" y="309.0" width="8.4" height="9.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="978.0" y="306.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="986.4" y="304.5" width="8.4" height="13.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="994.8" y="302.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1003.2" y="302.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1011.6" y="302.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1020.0" y="300.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1028.4" y="300.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1036.8" y="302.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="300" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="318" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="331.5" textLength="554.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">claude                                         4101    6.2    412M</text>
-<rect x="578.4" y="318" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="586.8" y="318" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="591.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="600.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="608.4" y="320.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="616.8" y="322.5" width="8.4" height="13.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="625.2" y="324.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="633.6" y="327.0" width="8.4" height="9.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="642.0" y="329.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="650.4" y="331.5" width="8.4" height="4.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="675.6" y="331.5" width="8.4" height="4.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="684.0" y="329.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="692.4" y="324.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="700.8" y="322.5" width="8.4" height="13.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="709.2" y="320.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="717.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="726.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="734.4" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="742.8" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="751.2" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="759.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="768.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="776.4" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="784.8" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="793.2" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="801.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="810.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="818.4" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="826.8" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="835.2" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="843.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="852.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="860.4" y="320.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="868.8" y="322.5" width="8.4" height="13.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="877.2" y="324.8" width="8.4" height="11.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="885.6" y="329.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="894.0" y="331.5" width="8.4" height="4.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="902.4" y="333.8" width="8.4" height="2.2" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="910.8" y="329.2" width="8.4" height="6.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="919.2" y="327.0" width="8.4" height="9.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="927.6" y="322.5" width="8.4" height="13.5" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="936.0" y="320.2" width="8.4" height="15.8" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="944.4" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="952.8" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="961.2" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="969.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="978.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="986.4" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="994.8" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1003.2" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1011.6" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1020.0" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1028.4" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1036.8" y="318.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="318" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="336" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="349.5" textLength="554.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">└ node                                         4130    0.4     96M</text>
-<rect x="578.4" y="336" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="586.8" y="336" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="591.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="600.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="608.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="616.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="625.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="633.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="642.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="650.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="658.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="667.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="675.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="684.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="692.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="700.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="709.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="717.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="726.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="734.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="742.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="751.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="759.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="768.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="776.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="784.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="793.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="801.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="810.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="818.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="826.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="835.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="843.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="852.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="860.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="868.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="877.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="885.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="894.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="902.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="910.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="919.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="927.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="936.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="944.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="952.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="961.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="969.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="978.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="986.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="994.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1003.2" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1011.6" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1020.0" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1028.4" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1036.8" y="336.0" width="8.4" height="18.0" fill="#3fb950" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="336" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="354" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="367.5" textLength="554.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">└ zsh                                          4188    0.0      4M</text>
-<rect x="578.4" y="354" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="583.2" y="367.5" textLength="470.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">└──────────────────────────────────────────────────────┘</text>
-<rect x="15.6" y="372" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="385.5" textLength="554.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">  └ cargo                                      4190    2.1     88M</text>
-<rect x="578.4" y="372" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="583.2" y="385.5" textLength="470.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">┌ Memory 2.6G · peak 2.6G ─────────────────────────────┐</text>
-<rect x="15.6" y="390" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="403.5" textLength="436.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">    └ rustc                                    4231 </text>
-<text x="457.2" y="403.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#ff7b72" font-weight="bold"> 182.4</text>
-<text x="507.6" y="403.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">    1.3G</text>
-<rect x="578.4" y="390" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="586.8" y="390" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="591.6" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="600.0" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="608.4" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="616.8" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="625.2" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="633.6" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="642.0" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="650.4" y="399.0" width="8.4" height="9.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="658.8" y="399.0" width="8.4" height="9.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="667.2" y="399.0" width="8.4" height="9.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="675.6" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="684.0" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="692.4" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="700.8" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="709.2" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="717.6" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="726.0" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="734.4" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="742.8" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="751.2" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="759.6" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="768.0" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="776.4" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="784.8" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="793.2" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="801.6" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="810.0" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="818.4" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="826.8" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="835.2" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="843.6" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="852.0" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="860.4" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="868.8" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="877.2" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="885.6" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="894.0" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="902.4" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="910.8" y="396.8" width="8.4" height="11.2" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="919.2" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="927.6" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="936.0" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="944.4" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="952.8" y="394.5" width="8.4" height="13.5" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="961.2" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="969.6" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="978.0" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="986.4" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="994.8" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1003.2" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1011.6" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1020.0" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1028.4" y="390.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1036.8" y="392.2" width="8.4" height="15.8" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="390" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="408" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="20.4" y="421.5" textLength="436.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">    └ rustc                                    4232 </text>
-<text x="457.2" y="421.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#d29922">  97.8</text>
-<text x="507.6" y="421.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">    760M</text>
-<rect x="578.4" y="408" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="586.8" y="408" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="591.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="600.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="608.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="616.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="625.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="633.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="642.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="650.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="658.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="667.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="675.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="684.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="692.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="700.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="709.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="717.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="726.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="734.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="742.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="751.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="759.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="768.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="776.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="784.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="793.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="801.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="810.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="818.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="826.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="835.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="843.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="852.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="860.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="868.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="877.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="885.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="894.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="902.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="910.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="919.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="927.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="936.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="944.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="952.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="961.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="969.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="978.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="986.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="994.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1003.2" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1011.6" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1020.0" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1028.4" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1036.8" y="408.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="408" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="15.6" y="426" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="578.4" y="426" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="586.8" y="426" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<rect x="591.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="600.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="608.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="616.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="625.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="633.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="642.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="650.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="658.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="667.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="675.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="684.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="692.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="700.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="709.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="717.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="726.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="734.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="742.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="751.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="759.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="768.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="776.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="784.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="793.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="801.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="810.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="818.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="826.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="835.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="843.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="852.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="860.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="868.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="877.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="885.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="894.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="902.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="910.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="919.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="927.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="936.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="944.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="952.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="961.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="969.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="978.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="986.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="994.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1003.2" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1011.6" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1020.0" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1028.4" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1036.8" y="426.0" width="8.4" height="18.0" fill="#58a6ff" shape-rendering="crispEdges"/>
-<rect x="1048.8" y="426" width="1.2" height="18" fill="#c9d1d9" shape-rendering="crispEdges"/>
-<text x="12.0" y="457.5" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9">└ 285 requests · 0 errors · cache read 91% · tool Bash ────────────┘└──────────────────────────────────────────────────────┘</text>
-<text x="12.0" y="475.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> ↑↓/jk</text>
-<text x="62.4" y="475.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> select </text>
-<text x="129.6" y="475.5" textLength="100.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> Enter/Space</text>
-<text x="230.4" y="475.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> fold </text>
-<text x="280.8" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> /</text>
-<text x="297.6" y="475.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> search </text>
-<text x="364.8" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> p</text>
-<text x="381.6" y="475.5" textLength="75.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> project </text>
-<text x="457.2" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> s</text>
-<text x="474.0" y="475.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> sort </text>
-<text x="524.4" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> f</text>
-<text x="541.2" y="475.5" textLength="100.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> follow top </text>
-<text x="642.0" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> x</text>
-<text x="658.8" y="475.5" textLength="142.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> terminate agent </text>
-<text x="801.6" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#39c5cf"> q</text>
-<text x="818.4" y="475.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c9d1d9"> quit </text>
+<text x="12.0" y="25.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╭</text>
+<text x="20.4" y="25.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7aa2f7" font-weight="bold"> herdview </text>
+<text x="104.4" y="25.5" textLength="386.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">──────────────────────────────────────────────</text>
+<text x="490.8" y="25.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> 14:59:25 </text>
+<text x="574.8" y="25.5" textLength="403.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">────────────────────────────────────────────────</text>
+<text x="978.0" y="25.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> 2000ms </text>
+<text x="1045.2" y="25.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╮</text>
+<rect x="15.6" y="30" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="28.8" y="43.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">5</text>
+<text x="37.2" y="43.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> agents · </text>
+<text x="121.2" y="43.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">13</text>
+<text x="138.0" y="43.5" textLength="201.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> processes · agents use </text>
+<text x="339.6" y="43.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#dbb168" font-weight="bold">31%</text>
+<text x="364.8" y="43.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> of </text>
+<text x="398.4" y="43.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">12</text>
+<text x="415.2" y="43.5" textLength="92.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> cores and </text>
+<text x="507.6" y="43.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7cc5fd" font-weight="bold">4.2G</text>
+<text x="541.2" y="43.5" textLength="109.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> (12% of RAM)</text>
+<rect x="1048.8" y="30" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="48" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="61.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> CPU </text>
+<rect x="62.4" y="48.0" width="8.4" height="18.0" fill="#a3cc6a" shape-rendering="crispEdges"/>
+<rect x="70.8" y="48.0" width="8.4" height="18.0" fill="#a8c96a" shape-rendering="crispEdges"/>
+<rect x="79.2" y="48.0" width="8.4" height="18.0" fill="#aec76a" shape-rendering="crispEdges"/>
+<rect x="87.6" y="48.0" width="8.4" height="18.0" fill="#b3c469" shape-rendering="crispEdges"/>
+<rect x="96.0" y="48.0" width="8.4" height="18.0" fill="#b8c269" shape-rendering="crispEdges"/>
+<rect x="104.4" y="48.0" width="8.4" height="18.0" fill="#bdbf69" shape-rendering="crispEdges"/>
+<rect x="112.8" y="48.0" width="8.4" height="18.0" fill="#c2bd69" shape-rendering="crispEdges"/>
+<rect x="121.2" y="48.0" width="8.4" height="18.0" fill="#c8ba69" shape-rendering="crispEdges"/>
+<rect x="129.6" y="48.0" width="8.4" height="18.0" fill="#cdb869" shape-rendering="crispEdges"/>
+<rect x="138.0" y="48.0" width="8.4" height="18.0" fill="#d2b668" shape-rendering="crispEdges"/>
+<rect x="146.4" y="48.0" width="8.4" height="18.0" fill="#d7b368" shape-rendering="crispEdges"/>
+<rect x="154.8" y="48.0" width="8.4" height="18.0" fill="#ddb168" shape-rendering="crispEdges"/>
+<text x="163.2" y="61.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">▒▒▒▒</text>
+<text x="196.8" y="61.5" textLength="184.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">······················</text>
+<text x="390.0" y="61.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> 41%</text>
+<text x="423.6" y="61.5" textLength="100.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">  agents 31%</text>
+<text x="549.6" y="61.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">MEM </text>
+<rect x="583.2" y="48.0" width="8.4" height="18.0" fill="#7dccfe" shape-rendering="crispEdges"/>
+<rect x="591.6" y="48.0" width="8.4" height="18.0" fill="#7dc9fe" shape-rendering="crispEdges"/>
+<rect x="600.0" y="48.0" width="8.4" height="18.0" fill="#7cc6fd" shape-rendering="crispEdges"/>
+<text x="608.4" y="61.5" textLength="134.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒</text>
+<text x="742.8" y="61.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">··········</text>
+<text x="835.2" y="61.5" textLength="92.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">23.0G/36.0G</text>
+<text x="927.6" y="61.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">  agents 4.2G </text>
+<rect x="1048.8" y="48" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="12.0" y="79.5" textLength="1041.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+<text x="12.0" y="97.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╭</text>
+<text x="20.4" y="97.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> agents </text>
+<text x="87.6" y="97.5" textLength="579.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">──────────────────────────────────────────────────────────────────── </text>
+<text x="667.2" y="97.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">/</text>
+<text x="675.6" y="97.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> search</text>
+<text x="734.4" y="97.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="759.6" y="97.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">p</text>
+<text x="768.0" y="97.5" textLength="92.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">roject: all</text>
+<text x="860.4" y="97.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="885.6" y="97.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">s</text>
+<text x="894.0" y="97.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7aa2f7" font-weight="bold">ort: cpu</text>
+<text x="961.2" y="97.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="986.4" y="97.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">f</text>
+<text x="994.8" y="97.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">ollow</text>
+<text x="1036.8" y="97.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ╮</text>
+<rect x="15.6" y="102" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="115.5" textLength="1024.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> Thread                  State          Project  Agent                Procs CPU%        Trend    Memory  Ctx        Age   </text>
+<rect x="1048.8" y="102" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="120" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="20.4" y="120" width="25.2" height="18" fill="#283457"/>
+<text x="20.4" y="133.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7aa2f7" font-weight="bold">▌▾ </text>
+<rect x="45.6" y="120" width="176.4" height="18" fill="#283457"/>
+<text x="45.6" y="133.5" textLength="176.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">Add rate limiting to </text>
+<rect x="222.0" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="230.4" y="120" width="117.6" height="18" fill="#283457"/>
+<text x="230.4" y="133.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a" font-weight="bold">▶ tool Bash   </text>
+<rect x="348.0" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="356.4" y="120" width="67.2" height="18" fill="#283457"/>
+<text x="356.4" y="133.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a" font-weight="bold">orbit   </text>
+<rect x="423.6" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="432.0" y="120" width="50.4" height="18" fill="#283457"/>
+<text x="432.0" y="133.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#ff9e64" font-weight="bold">claude</text>
+<rect x="482.4" y="120" width="75.6" height="18" fill="#283457"/>
+<text x="482.4" y="133.5" textLength="75.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> opus-5-5</text>
+<rect x="558.0" y="120" width="50.4" height="18" fill="#283457"/>
+<rect x="608.4" y="120" width="42.0" height="18" fill="#283457"/>
+<text x="608.4" y="133.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89" font-weight="bold">    6</text>
+<rect x="650.4" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="658.8" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="658.8" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69" font-weight="bold">▰</text>
+<rect x="667.2" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="667.2" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e6ac67" font-weight="bold">▰</text>
+<rect x="675.6" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="675.6" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f9a165" font-weight="bold">▰</text>
+<rect x="684.0" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="684.0" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fc8e75" font-weight="bold">▰</text>
+<rect x="692.4" y="120" width="58.8" height="18" fill="#283457"/>
+<text x="692.4" y="133.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">▰ 288.9</text>
+<rect x="751.2" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="759.6" y="120" width="67.2" height="18" fill="#283457"/>
+<text x="759.6" y="133.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">⣤⣴⣶⣶⣿⣿⣿⣿</text>
+<rect x="826.8" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="835.2" y="120" width="58.8" height="18" fill="#283457"/>
+<text x="835.2" y="133.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">   2.6G</text>
+<rect x="894.0" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="902.4" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="902.4" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69" font-weight="bold">■</text>
+<rect x="910.8" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="910.8" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e6ac67" font-weight="bold">■</text>
+<rect x="919.2" y="120" width="8.4" height="18" fill="#283457"/>
+<text x="919.2" y="133.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f9a165" font-weight="bold">■</text>
+<rect x="927.6" y="120" width="16.8" height="18" fill="#283457"/>
+<text x="927.6" y="133.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261" font-weight="bold">··</text>
+<rect x="944.4" y="120" width="42.0" height="18" fill="#283457"/>
+<text x="944.4" y="133.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#faa165" font-weight="bold">  61%</text>
+<rect x="986.4" y="120" width="8.4" height="18" fill="#283457"/>
+<rect x="994.8" y="120" width="50.4" height="18" fill="#283457"/>
+<text x="994.8" y="133.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89" font-weight="bold"> 1h35m</text>
+<rect x="1048.8" y="120" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="138" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="28.8" y="151.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">└ </text>
+<text x="45.6" y="151.5" textLength="176.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">Review the rate limit</text>
+<text x="230.4" y="151.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a">● thinking    </text>
+<text x="356.4" y="151.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a">orbit   </text>
+<text x="432.0" y="151.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#ff9e64" font-weight="bold">claude</text>
+<text x="482.4" y="151.5" textLength="92.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5"> sonnet-5-5</text>
+<text x="608.4" y="151.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">    2</text>
+<text x="658.8" y="151.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69">▰</text>
+<text x="667.2" y="151.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱</text>
+<text x="700.8" y="151.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bbc069">  14.6</text>
+<text x="759.6" y="151.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bbc069">⣀⣀⣀⣀⣀⣀⣀⣀</text>
+<text x="835.2" y="151.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">   320M</text>
+<text x="902.4" y="151.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69">■</text>
+<text x="910.8" y="151.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">····</text>
+<text x="944.4" y="151.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#caba69">  22%</text>
+<text x="994.8" y="151.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   12m</text>
+<rect x="1048.8" y="138" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="156" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="28.8" y="169.5" textLength="193.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">Fix flaky checkout test</text>
+<text x="230.4" y="169.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bb9af7" font-weight="bold">◆ wait Edit   </text>
+<text x="356.4" y="169.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bb9af7">webshop </text>
+<text x="432.0" y="169.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#ff9e64" font-weight="bold">claude</text>
+<text x="482.4" y="169.5" textLength="75.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5"> opus-5-5</text>
+<text x="608.4" y="169.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">    3</text>
+<text x="658.8" y="169.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69">▰</text>
+<text x="667.2" y="169.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e6ac67">▰</text>
+<text x="675.6" y="169.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f9a165">▰</text>
+<text x="684.0" y="169.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱</text>
+<text x="700.8" y="169.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fe9e64">  66.0</text>
+<text x="759.6" y="169.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fe9e64">⣀⣤⣤⣤⣤⣴⣶⣶</text>
+<text x="835.2" y="169.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">  1016M</text>
+<text x="902.4" y="169.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69">■</text>
+<text x="910.8" y="169.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e6ac67">■</text>
+<text x="919.2" y="169.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">···</text>
+<text x="944.4" y="169.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e4ad67">  38%</text>
+<text x="994.8" y="169.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   41m</text>
+<rect x="1048.8" y="156" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="174" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="28.8" y="187.5" textLength="168.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">(outside T3) webshop</text>
+<text x="356.4" y="187.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bb9af7">webshop </text>
+<text x="432.0" y="187.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7dcfff" font-weight="bold">codex</text>
+<text x="608.4" y="187.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">    1</text>
+<text x="658.8" y="187.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱▱</text>
+<text x="700.8" y="187.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9fcd6a">   0.6</text>
+<text x="759.6" y="187.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9fcd6a">⣀⣀⣀⣀⣀⣀⣀⣀</text>
+<text x="835.2" y="187.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">    64M</text>
+<text x="994.8" y="187.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> 1h00m</text>
+<rect x="1048.8" y="174" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="192" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="28.8" y="205.5" textLength="159.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">Draft release notes</text>
+<text x="230.4" y="205.5" textLength="117.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">○ you         </text>
+<text x="356.4" y="205.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e0af68">docs-sit</text>
+<text x="432.0" y="205.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#ff9e64" font-weight="bold">claude</text>
+<text x="482.4" y="205.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5"> haiku-5-5</text>
+<text x="608.4" y="205.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">    1</text>
+<text x="658.8" y="205.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱▱</text>
+<text x="700.8" y="205.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a">   0.1</text>
+<text x="759.6" y="205.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a">⣀⣀⣀⣀⣀⣀⣀⣀</text>
+<text x="835.2" y="205.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">   180M</text>
+<text x="902.4" y="205.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">·····</text>
+<text x="944.4" y="205.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#b0c669">   9%</text>
+<text x="994.8" y="205.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> 3h50m</text>
+<rect x="1048.8" y="192" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="210" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="1048.8" y="210" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="228" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="1048.8" y="228" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="246" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="1048.8" y="246" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="264" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="1048.8" y="264" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="12.0" y="295.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╰ </text>
+<text x="28.8" y="295.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">↑↓</text>
+<text x="45.6" y="295.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> select</text>
+<text x="104.4" y="295.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="129.6" y="295.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">↵</text>
+<text x="138.0" y="295.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> fold</text>
+<text x="180.0" y="295.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="205.2" y="295.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">x</text>
+<text x="213.6" y="295.5" textLength="84.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> terminate</text>
+<text x="297.6" y="295.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="322.8" y="295.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">q</text>
+<text x="331.2" y="295.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> quit</text>
+<text x="373.2" y="295.5" textLength="630.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ──────────────────────────────────────────────────────────────────────────</text>
+<text x="1003.2" y="295.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5"> 1/5 </text>
+<text x="1045.2" y="295.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╯</text>
+<text x="12.0" y="313.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╭</text>
+<text x="20.4" y="313.5" textLength="92.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> processes </text>
+<text x="112.8" y="313.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">─</text>
+<text x="121.2" y="313.5" textLength="252.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> Add rate limiting to the API </text>
+<text x="373.2" y="313.5" textLength="218.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">────────────────────────╮╭</text>
+<text x="591.6" y="313.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> cpu </text>
+<text x="633.6" y="313.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold">289%</text>
+<text x="667.2" y="313.5" textLength="285.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─────────────────────────────────</text>
+<text x="952.8" y="313.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> peak </text>
+<text x="1003.2" y="313.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">285%</text>
+<text x="1036.8" y="313.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ╮</text>
+<rect x="15.6" y="318" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="331.5" textLength="554.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">Process                                PID     CPU%        Memory </text>
+<rect x="578.4" y="318" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="586.8" y="318" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="667.2" y="331.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fb8a79">⢀⣀⡀</text>
+<text x="768.0" y="331.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fb8a79">⢀⣀⣠⣤⣤⣀⡀</text>
+<text x="885.6" y="331.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fb8a79">⣀⣤⣴⣶⣶⣦⣤⣀</text>
+<text x="994.8" y="331.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fb8a79">⣀⣤⣶⣿⣿⣿</text>
+<rect x="1048.8" y="318" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="336" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="349.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#ff9e64" font-weight="bold">claude</text>
+<text x="70.8" y="349.5" textLength="201.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> --model claude-opus-5-5</text>
+<text x="348.0" y="349.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   4101</text>
+<text x="415.2" y="349.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱▱</text>
+<text x="457.2" y="349.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#aac86a">   6.2</text>
+<text x="516.0" y="349.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">   412M</text>
+<rect x="578.4" y="336" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="586.8" y="336" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="591.6" y="349.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f0a766">⣤⣀</text>
+<text x="625.2" y="349.5" textLength="109.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f0a766">⢀⣠⣴⣾⣿⣿⣿⣿⣿⣷⣦⣄⡀</text>
+<text x="742.8" y="349.5" textLength="109.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f0a766">⣀⣴⣾⣿⣿⣿⣿⣿⣿⣿⣷⣦⣄</text>
+<text x="860.4" y="349.5" textLength="184.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f0a766">⣠⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣦⣀⣤⣾⣿⣿⣿⣿⣿⣿</text>
+<rect x="1048.8" y="336" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="354" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="367.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">├─</text>
+<text x="37.2" y="367.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">node</text>
+<text x="70.8" y="367.5" textLength="151.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> mcp-server-github</text>
+<text x="348.0" y="367.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   4130</text>
+<text x="415.2" y="367.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱▱</text>
+<text x="457.2" y="367.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9fce6a">   0.4</text>
+<text x="516.0" y="367.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">    96M</text>
+<rect x="578.4" y="354" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="586.8" y="354" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="591.6" y="367.5" textLength="453.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bfbf69">⣿⣿⣿⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿</text>
+<rect x="1048.8" y="354" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="372" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="385.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">└─</text>
+<text x="37.2" y="385.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">zsh</text>
+<text x="62.4" y="385.5" textLength="126.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> -c cargo build</text>
+<text x="348.0" y="385.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   4188</text>
+<text x="415.2" y="385.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱▱</text>
+<text x="457.2" y="385.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9ece6a">   0.0</text>
+<text x="516.0" y="385.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">     4M</text>
+<rect x="578.4" y="372" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="583.2" y="385.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╰ </text>
+<text x="600.0" y="385.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">−3m</text>
+<text x="625.2" y="385.5" textLength="151.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─────────────────</text>
+<text x="776.4" y="385.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> avg </text>
+<text x="818.4" y="385.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">183% </text>
+<text x="860.4" y="385.5" textLength="142.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">─────────────────</text>
+<text x="1003.2" y="385.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> now </text>
+<text x="1045.2" y="385.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╯</text>
+<rect x="15.6" y="390" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="403.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">  └─</text>
+<text x="54.0" y="403.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">cargo</text>
+<text x="96.0" y="403.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> build</text>
+<text x="348.0" y="403.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   4190</text>
+<text x="415.2" y="403.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">▱▱▱▱▱</text>
+<text x="457.2" y="403.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#a2cc6a">   2.1</text>
+<text x="516.0" y="403.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">    88M</text>
+<rect x="578.4" y="390" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="583.2" y="403.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╭</text>
+<text x="591.6" y="403.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold"> mem </text>
+<text x="633.6" y="403.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#bb9af7" font-weight="bold">2.6G</text>
+<text x="667.2" y="403.5" textLength="285.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─────────────────────────────────</text>
+<text x="952.8" y="403.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> peak </text>
+<text x="1003.2" y="403.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">2.6G</text>
+<text x="1036.8" y="403.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ╮</text>
+<rect x="15.6" y="408" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="421.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">    ├─</text>
+<text x="70.8" y="421.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">rustc</text>
+<text x="112.8" y="421.5" textLength="159.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> --crate-name orbit</text>
+<text x="348.0" y="421.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   4231</text>
+<text x="415.2" y="421.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69">▰</text>
+<text x="423.6" y="421.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e6ac67">▰</text>
+<text x="432.0" y="421.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f9a165">▰</text>
+<text x="440.4" y="421.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fc8e75">▰</text>
+<text x="448.8" y="421.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e">▰</text>
+<text x="457.2" y="421.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e" font-weight="bold"> 182.4</text>
+<text x="516.0" y="421.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">   1.3G</text>
+<rect x="578.4" y="408" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="586.8" y="408" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="650.4" y="421.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#a59df7">⢀⣀⣀⣀⣀⣀⣀</text>
+<text x="759.6" y="421.5" textLength="92.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#a59df7">⣀⣀⣤⣤⣤⣤⣤⣤⣀⣀⡀</text>
+<text x="860.4" y="421.5" textLength="184.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#a59df7">⢀⣀⣤⣤⣶⣶⣶⣶⣶⣶⣤⣤⣄⣀⣠⣤⣴⣶⣾⣿⣿⣿</text>
+<rect x="1048.8" y="408" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="426" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="20.4" y="439.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">    └─</text>
+<text x="70.8" y="439.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">rustc</text>
+<text x="112.8" y="439.5" textLength="193.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> --crate-name orbit_api</text>
+<text x="348.0" y="439.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">   4232</text>
+<text x="415.2" y="439.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c6bb69">▰</text>
+<text x="423.6" y="439.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#e6ac67">▰</text>
+<text x="432.0" y="439.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f9a165">▰</text>
+<text x="440.4" y="439.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#fc8e75">▰</text>
+<text x="448.8" y="439.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f7768e">▰</text>
+<text x="457.2" y="439.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#f8798b">  97.8</text>
+<text x="516.0" y="439.5" textLength="58.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5">   760M</text>
+<rect x="578.4" y="426" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="586.8" y="426" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="591.6" y="439.5" textLength="453.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7aa2f7">⣶⣶⣤⣤⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣶⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿</text>
+<rect x="1048.8" y="426" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="15.6" y="444" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="578.4" y="444" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<rect x="586.8" y="444" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="591.6" y="457.5" textLength="453.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7cc0fc">⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿</text>
+<rect x="1048.8" y="444" width="1.2" height="18" fill="#3b4261" shape-rendering="crispEdges"/>
+<text x="12.0" y="475.5" textLength="16.8" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╰ </text>
+<text x="28.8" y="475.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#c0caf5" font-weight="bold">285</text>
+<text x="54.0" y="475.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> reqs</text>
+<text x="96.0" y="475.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="121.2" y="475.5" textLength="67.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89" font-weight="bold">0 errors</text>
+<text x="188.4" y="475.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="213.6" y="475.5" textLength="50.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">cache </text>
+<text x="264.0" y="475.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#af9bf7">91%</text>
+<text x="289.2" y="475.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─ </text>
+<text x="314.4" y="475.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">tool </text>
+<text x="356.4" y="475.5" textLength="33.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#7aa2f7">Bash</text>
+<text x="390.0" y="475.5" textLength="210.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ─────────────────────╯╰ </text>
+<text x="600.0" y="475.5" textLength="25.2" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89">−3m</text>
+<text x="625.2" y="475.5" textLength="378.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261"> ────────────────────────────────────────────</text>
+<text x="1003.2" y="475.5" textLength="42.0" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#565f89"> now </text>
+<text x="1045.2" y="475.5" textLength="8.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#3b4261">╯</text>
 </svg>
