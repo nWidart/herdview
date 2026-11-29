@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Deserialize;
 
@@ -88,8 +88,12 @@ fn parse(body: &str) -> Result<Vec<Session>, String> {
 struct Client {
     base: String,
     agent: ureq::Agent,
-    live_fallback: bool,
+    /// Set when `/api/agents` answered 404. It is tried again after
+    /// `REPROBE`, so an ai-ledger upgraded while agent-top runs is picked up.
+    live_since: Option<Instant>,
 }
+
+const REPROBE: Duration = Duration::from_secs(60);
 
 impl Client {
     fn new(base: &str) -> Self {
@@ -103,8 +107,12 @@ impl Client {
         Self {
             base: base.trim_end_matches('/').to_owned(),
             agent,
-            live_fallback: false,
+            live_since: None,
         }
+    }
+
+    fn live_fallback(&self) -> bool {
+        self.live_since.is_some()
     }
 
     fn get(&self, path: &str, query: Option<&str>) -> Result<(u16, String), String> {
@@ -122,10 +130,13 @@ impl Client {
     }
 
     fn fetch(&mut self, ids: &[String]) -> Result<Vec<Session>, String> {
-        if !self.live_fallback {
+        if self.live_since.is_none_or(|since| since.elapsed() >= REPROBE) {
             match self.get("/api/agents", Some(&ids.join(",")))? {
-                (200, body) => return parse(&body),
-                (404, _) => self.live_fallback = true,
+                (200, body) => {
+                    self.live_since = None;
+                    return parse(&body);
+                }
+                (404, _) => self.live_since = Some(Instant::now()),
                 (status, _) => return Err(format!("HTTP {status}")),
             }
         }
@@ -207,7 +218,7 @@ impl Ledger {
                 }
                 let result = client.fetch(&ids);
                 if let Ok(mut snapshot) = shared.lock() {
-                    snapshot.apply(result, client.live_fallback);
+                    snapshot.apply(result, client.live_fallback());
                 }
             }
         });
@@ -235,7 +246,7 @@ impl Ledger {
             Mode::Inline(client) => {
                 let result = client.fetch(&ids);
                 if let Ok(mut snapshot) = self.snapshot.lock() {
-                    snapshot.apply(result, client.live_fallback);
+                    snapshot.apply(result, client.live_fallback());
                 }
             }
         }
