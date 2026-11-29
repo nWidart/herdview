@@ -2,8 +2,10 @@
 
 mod agents;
 mod app;
+mod filter;
 mod sample;
 mod t3;
+mod tree;
 mod ui;
 
 use std::time::{Duration, Instant};
@@ -34,6 +36,30 @@ fn main() -> anyhow::Result<()> {
                 if key.kind != KeyEventKind::Press {
                     continue;
                 }
+                if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
+                    return Ok(());
+                }
+                if app.editing_search {
+                    match key.code {
+                        KeyCode::Enter => app.editing_search = false,
+                        KeyCode::Esc => {
+                            app.editing_search = false;
+                            app.set_search(String::new());
+                        }
+                        KeyCode::Backspace => {
+                            let mut text = app.search.clone();
+                            text.pop();
+                            app.set_search(text);
+                        }
+                        KeyCode::Char(c) => {
+                            let mut text = app.search.clone();
+                            text.push(c);
+                            app.set_search(text);
+                        }
+                        _ => {}
+                    }
+                    continue;
+                }
                 if app.confirm_kill {
                     app.confirm_kill = false;
                     if key.code == KeyCode::Char('y') {
@@ -42,10 +68,13 @@ fn main() -> anyhow::Result<()> {
                     continue;
                 }
                 match key.code {
+                    // Esc clears an active filter first, then quits.
+                    KeyCode::Esc if !app.search.is_empty() => app.set_search(String::new()),
                     KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
-                    KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                        return Ok(());
-                    }
+                    KeyCode::Char('/') => app.editing_search = true,
+                    KeyCode::Char('p') => app.next_project(),
+                    KeyCode::Char('m') => app.matches_only = !app.matches_only,
+                    KeyCode::Enter | KeyCode::Char(' ') => app.toggle_collapsed(),
                     KeyCode::Down | KeyCode::Char('j') => app.move_selection(1),
                     KeyCode::Up | KeyCode::Char('k') => app.move_selection(-1),
                     KeyCode::Char('s') => {

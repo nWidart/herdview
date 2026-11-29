@@ -9,7 +9,7 @@ use std::path::Path;
 use sysinfo::Uid;
 
 use crate::sample::Proc;
-use crate::t3::ThreadInfo;
+use crate::t3::{ThreadInfo, ThreadStatus};
 
 const AGENT_NAMES: [&str; 2] = ["claude", "codex"];
 
@@ -53,12 +53,23 @@ pub enum AgentKey {
     Orphans,
 }
 
+impl AgentKey {
+    pub fn thread_id(&self) -> Option<&str> {
+        match self {
+            Self::Thread(id) | Self::ThreadPid(id, _) => Some(id),
+            Self::Pid(_) | Self::Orphans => None,
+        }
+    }
+}
+
 pub struct Member {
     pub pid: u32,
     /// Lets a later signal check that the PID still names this process.
     pub start_time: u64,
     pub depth: usize,
     pub name: String,
+    /// Full command line, arguments joined by spaces.
+    pub cmd: String,
     pub cpu: f32,
     pub mem: u64,
 }
@@ -69,6 +80,11 @@ pub struct Agent {
     pub title: String,
     pub project: String,
     pub model: String,
+    /// T3 threads this one was delegated from, nearest first: its parent,
+    /// then its root when that differs. Empty for top-level threads.
+    pub parent_threads: Vec<String>,
+    /// Live T3 state, filled in by the caller after grouping.
+    pub status: Option<ThreadStatus>,
     /// Seconds since the Unix epoch: the thread's creation time when T3 knows
     /// the thread, otherwise the root process start time.
     pub since: u64,
@@ -155,6 +171,7 @@ fn push_subtree(
             start_time: member.start_time,
             depth,
             name: member.name.clone(),
+            cmd: member.cmd.join(" "),
             cpu: member.cpu,
             mem: member.mem,
         });
@@ -223,6 +240,8 @@ pub fn orphans(procs: &[Proc], user: Option<&Uid>) -> Option<Agent> {
         cpu: members.iter().map(|m| m.cpu).sum(),
         mem: members.iter().map(|m| m.mem).sum(),
         members,
+        parent_threads: Vec::new(),
+        status: None,
     })
 }
 
@@ -259,6 +278,10 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo
             .as_ref()
             .and_then(|info| info.created_at)
             .unwrap_or(process.start_time);
+        let parent_threads = thread
+            .as_ref()
+            .map(|info| info.parent_threads())
+            .unwrap_or_default();
         let (title, project) = match thread {
             Some(info) => (info.title, info.project),
             None => {
@@ -288,6 +311,8 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&str) -> Option<ThreadInfo
             model: arg_value(cmd, "--model")
                 .or_else(|| arg_value(cmd, "-m"))
                 .unwrap_or_default(),
+            parent_threads,
+            status: None,
             since,
             cpu: members.iter().map(|m| m.cpu).sum(),
             mem: members.iter().map(|m| m.mem).sum(),
@@ -431,6 +456,7 @@ mod tests {
                 title: "Fix login".to_owned(),
                 project: "web".to_owned(),
                 created_at: Some(500),
+                ..ThreadInfo::default()
             })
         });
         let agent = &agents[0];
