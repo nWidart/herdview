@@ -508,10 +508,22 @@ mod tests {
     #[test]
     fn worktree_folders_name_their_repository() {
         let cases = [
-            ("/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9-ef088ab1ad", "ai-ledger"),
-            ("/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9/web/src", "ai-ledger"),
-            ("/Users/me/Sites/mortise/.claude/worktrees/website", "mortise"),
-            ("/Users/me/Sites/mortise/.claude/worktrees/website/docs", "mortise"),
+            (
+                "/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9-ef088ab1ad",
+                "ai-ledger",
+            ),
+            (
+                "/Users/me/.t3/worktrees/ai-ledger/t3-77ca98c9/web/src",
+                "ai-ledger",
+            ),
+            (
+                "/Users/me/Sites/mortise/.claude/worktrees/website",
+                "mortise",
+            ),
+            (
+                "/Users/me/Sites/mortise/.claude/worktrees/website/docs",
+                "mortise",
+            ),
             ("/Users/me/Sites/herdview", "herdview"),
             ("/Users/me/.t3/worktrees/", "worktrees"),
         ];

@@ -304,10 +304,7 @@ fn render(rows: &mut [Usage], window: Duration) -> String {
 
 pub fn report(path: &Path, window: Duration) -> anyhow::Result<String> {
     if !path.exists() {
-        anyhow::bail!(
-            "no history at {}; run herdview --log first",
-            path.display()
-        );
+        anyhow::bail!("no history at {}; run herdview --log first", path.display());
     }
     let conn = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut rows = usage(&conn, now().saturating_sub(window.as_secs()))?;
