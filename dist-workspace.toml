@@ -21,3 +21,5 @@ install-updater = false
 tap = "nWidart/homebrew-tap"
 # Publish jobs to run in CI
 publish-jobs = ["homebrew"]
+# Build releases from a workflow dispatch, so the release-plz workflow can start them
+dispatch-releases = true

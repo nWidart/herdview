@@ -138,16 +138,28 @@ cargo test screenshot -- --ignored   # redraw docs/screenshot.svg
 
 The screenshot uses made-up agents.
 
+### CI
+
+Every pull request and every push to `main` runs `cargo fmt --check`, then `cargo clippy` and `cargo test` on macOS and Linux. It also checks that the code builds with Rust 1.88.
+
 ### Releasing
 
-[dist](https://github.com/axodotdev/cargo-dist) builds the release. Bump `version` in `Cargo.toml`, then push a matching tag:
+Releases come from the commit messages, which follow [Conventional Commits](https://www.conventionalcommits.org).
+
+1. After each push to `main`, [release-plz](https://release-plz.dev) opens or updates a release pull request. It bumps `version` in `Cargo.toml` and adds the changes to `CHANGELOG.md`. A `feat` commit bumps the minor version, a `fix` commit bumps the patch version.
+2. Merge the release pull request.
+3. release-plz tags the new version and starts the release workflow.
+4. [dist](https://github.com/axodotdev/cargo-dist) builds the binaries, creates the GitHub release and updates the formula in [nWidart/homebrew-tap](https://github.com/nWidart/homebrew-tap).
+
+GitHub does not run CI on a pull request that a workflow opens. To run it on the release pull request, close and reopen that pull request.
+
+To release a tag by hand:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+gh workflow run release.yml --ref v0.2.0 -f tag=v0.2.0
 ```
 
-The release workflow builds the binaries, creates the GitHub release and updates the formula in [nWidart/homebrew-tap](https://github.com/nWidart/homebrew-tap). It needs a `HOMEBREW_TAP_TOKEN` secret with write access to that repository.
+The release workflow needs a `HOMEBREW_TAP_TOKEN` secret with write access to nWidart/homebrew-tap.
 
 ## License
 
