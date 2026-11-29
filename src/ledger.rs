@@ -44,7 +44,7 @@ pub struct Session {
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 pub struct State {
-    /// `thinking`, `tool`, `approval`, `idle` and so on.
+    /// `thinking`, `tool`, `wait`, `you`, `idle` or `ended`.
     pub kind: Option<String>,
     pub tool: Option<String>,
 }
