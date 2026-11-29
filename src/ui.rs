@@ -41,16 +41,14 @@ fn cpu_style(cpu: f32) -> Style {
     }
 }
 
-/// Styles a state from ai-ledger, the session file or T3 by its first word.
+/// Styles a state from ai-ledger or the session file by its first word.
 fn state_style(state: &str) -> Style {
     match state.split(' ').next().unwrap_or_default() {
         // ai-ledger's `wait` is a likely approval wait.
-        "approval" | "input" | "wait" => Style::new().magenta().bold(),
-        "thinking" | "tool" | "busy" | "working" | "starting" => Style::new().green(),
-        "waiting" => Style::new().yellow(),
-        "failed" | "error" => Style::new().red(),
+        "wait" => Style::new().magenta().bold(),
+        "thinking" | "tool" | "busy" => Style::new().green(),
         // ai-ledger's `you` is the user's turn.
-        "idle" | "you" | "ended" | "settled" | "archived" => Style::new().dark_gray(),
+        "idle" | "you" | "ended" => Style::new().dark_gray(),
         _ => Style::new(),
     }
 }
@@ -98,17 +96,6 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
             agent_mem as f64 * 100.0 / total_mem as f64,
         )),
     ];
-    if !app.titles.available() {
-        summary.push(Span::styled(
-            "  (T3 state DB not found, no thread titles)",
-            Style::new().yellow(),
-        ));
-    } else if let Some(error) = app.titles.last_error() {
-        summary.push(Span::styled(
-            format!("  (T3 query failed: {error})"),
-            Style::new().yellow(),
-        ));
-    }
     if app.ledger_state.unreachable() {
         summary.push(Span::styled(
             "  (ai-ledger not running)",

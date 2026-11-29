@@ -11,7 +11,6 @@ use sysinfo::Uid;
 use crate::ledger;
 use crate::sample::Proc;
 use crate::sessions::SessionFile;
-use crate::t3::{ThreadInfo, ThreadStatus};
 use crate::time::parse_iso8601;
 
 const AGENT_NAMES: [&str; 2] = ["claude", "codex"];
@@ -66,8 +65,6 @@ pub struct Identity {
     pub session: Option<SessionFile>,
     /// ai-ledger's view of that session.
     pub ledger: Option<ledger::Session>,
-    /// The T3 thread named by `T3CODE_THREAD_ID`.
-    pub thread: Option<ThreadInfo>,
 }
 
 pub struct Member {
@@ -88,21 +85,14 @@ pub struct Agent {
     pub title: String,
     pub project: String,
     pub model: String,
-    /// The root's `T3CODE_THREAD_ID`.
-    pub thread_id: Option<String>,
     /// The root's Claude session id, from its session file.
     pub session_id: Option<String>,
     /// `busy` or `idle`, from the session file.
     pub session_status: Option<String>,
     /// ai-ledger's figures for the session.
     pub ledger: Option<ledger::Session>,
-    /// T3 threads this one was delegated from, nearest first: its parent,
-    /// then its root when that differs. Empty for top-level threads.
-    pub parent_threads: Vec<String>,
-    /// Live T3 state, filled in by the caller after grouping.
-    pub status: Option<ThreadStatus>,
-    /// Seconds since the Unix epoch: when the session or thread started,
-    /// otherwise the root process start time.
+    /// Seconds since the Unix epoch: when the session started, otherwise
+    /// the root process start time.
     pub since: u64,
     pub cpu: f32,
     pub mem: u64,
@@ -112,13 +102,12 @@ pub struct Agent {
 
 impl Agent {
     /// What the agent is doing: ai-ledger's transcript state, else the
-    /// session file's busy or idle, else the T3 status.
+    /// session file's busy or idle.
     pub fn state(&self) -> Option<String> {
         self.ledger
             .as_ref()
             .and_then(ledger::Session::state_label)
             .or_else(|| self.session_status.clone())
-            .or_else(|| self.status.map(|status| status.label().to_owned()))
     }
 
     /// The session that delegated to this one, per ai-ledger.
@@ -280,22 +269,19 @@ pub fn orphans(procs: &[Proc], user: Option<&Uid>) -> Option<Agent> {
         cpu: members.iter().map(|m| m.cpu).sum(),
         mem: members.iter().map(|m| m.mem).sum(),
         members,
-        thread_id: None,
         session_id: None,
         session_status: None,
         ledger: None,
-        parent_threads: Vec::new(),
-        status: None,
     })
 }
 
 /// Builds one row per top-level agent. `lookup` gives what the session
-/// file, ai-ledger and T3 know about a root process.
+/// file and ai-ledger know about a root process.
 ///
-/// Title: session name, then ai-ledger title, then T3 thread title, then a
-/// label from the folder. Project: ai-ledger, then T3, then the folder. Age:
-/// ai-ledger's first transcript line, then the T3 thread, then the session
-/// start, then the process start.
+/// Title: session name, then ai-ledger title, then a label from the folder
+/// that says where the agent runs. Project: ai-ledger, then the folder. Age:
+/// ai-ledger's first transcript line, then the session start, then the
+/// process start.
 pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec<Agent> {
     let processes: HashMap<u32, &Proc> = procs.iter().map(|p| (p.pid, p)).collect();
     let children = children_of(procs);
@@ -323,21 +309,18 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
             "" | "/" => "—".to_owned(),
             name => name.to_owned(),
         };
-        let Identity {
-            session,
-            ledger,
-            thread,
-        } = lookup(process);
+        let Identity { session, ledger } = lookup(process);
         let nonempty = |text: &Option<String>| text.clone().filter(|t| !t.is_empty());
 
         let title = session
             .as_ref()
             .and_then(|s| s.name.clone())
             .or_else(|| ledger.as_ref().and_then(|l| nonempty(&l.title)))
-            .or_else(|| thread.as_ref().map(|t| t.title.clone()))
             .unwrap_or_else(|| {
                 let launcher = cmd.first().map(String::as_str).unwrap_or_default();
-                let source = if launcher.contains("ChatGPT.app") {
+                let source = if process.thread_id.is_some() {
+                    "T3"
+                } else if launcher.contains("ChatGPT.app") {
                     "ChatGPT app"
                 } else {
                     "outside T3"
@@ -347,24 +330,13 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
         let project = ledger
             .as_ref()
             .and_then(|l| nonempty(&l.project))
-            .or_else(|| {
-                thread
-                    .as_ref()
-                    .map(|t| t.project.clone())
-                    .filter(|p| !p.is_empty())
-            })
             .unwrap_or_else(|| folder.clone());
         let since = ledger
             .as_ref()
             .and_then(|l| l.first_ts.as_deref())
             .and_then(parse_iso8601)
-            .or_else(|| thread.as_ref().and_then(|t| t.created_at))
             .or_else(|| session.as_ref().and_then(|s| s.started_at))
             .unwrap_or(process.start_time);
-        let parent_threads = thread
-            .as_ref()
-            .map(ThreadInfo::parent_threads)
-            .unwrap_or_default();
 
         let taken = |key: &AgentKey| agents.iter().any(|a| a.key == *key);
         let thread_key = match &process.thread_id {
@@ -389,12 +361,9 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
             model: arg_value(cmd, "--model")
                 .or_else(|| arg_value(cmd, "-m"))
                 .unwrap_or_default(),
-            thread_id: process.thread_id.clone(),
             session_id: session.as_ref().map(|s| s.session_id.clone()),
             session_status: session.and_then(|s| s.status),
             ledger,
-            parent_threads,
-            status: None,
             since,
             cpu: members.iter().map(|m| m.cpu).sum(),
             mem: members.iter().map(|m| m.mem).sum(),
@@ -530,33 +499,13 @@ mod tests {
     }
 
     #[test]
-    fn t3_thread_titles_and_age() {
+    fn t3_thread_without_title_is_labelled_t3() {
         let mut p = proc(10, None, "claude");
         p.thread_id = Some("mcp:launch:abc".to_owned());
-        let agents = collect(&[p], |p| Identity {
-            thread: (p.thread_id.as_deref() == Some("mcp:launch:abc")).then(|| ThreadInfo {
-                title: "Fix login".to_owned(),
-                project: "web".to_owned(),
-                created_at: Some(500),
-                ..ThreadInfo::default()
-            }),
-            ..Identity::default()
-        });
-        let agent = &agents[0];
-        assert_eq!(agent.title, "Fix login");
-        assert_eq!(agent.project, "web");
-        assert_eq!(agent.since, 500);
-        assert_eq!(agent.key, AgentKey::Thread("mcp:launch:abc".to_owned()));
-    }
-
-    #[test]
-    fn unknown_thread_falls_back_to_process() {
-        let mut p = proc(10, None, "claude");
-        p.thread_id = Some("mcp:gone".to_owned());
         let agent = one(&[p]);
-        assert_eq!(agent.title, "(outside T3) app");
+        assert_eq!(agent.title, "(T3) app");
         assert_eq!(agent.since, 1_010);
-        assert_eq!(agent.key, AgentKey::Thread("mcp:gone".to_owned()));
+        assert_eq!(agent.key, AgentKey::Thread("mcp:launch:abc".to_owned()));
     }
 
     #[test]
@@ -588,15 +537,6 @@ mod tests {
         }
     }
 
-    fn thread(title: &str) -> ThreadInfo {
-        ThreadInfo {
-            title: title.to_owned(),
-            project: "t3-project".to_owned(),
-            created_at: Some(600),
-            ..ThreadInfo::default()
-        }
-    }
-
     fn ledger_session(id: &str) -> ledger::Session {
         ledger::Session {
             session_id: id.to_owned(),
@@ -616,39 +556,39 @@ mod tests {
 
     #[test]
     fn identity_precedence() {
-        // All three sources: session name, ledger project, ledger age.
+        // Both sources: session name, ledger project, ledger age.
         let agent = titled(Identity {
             session: Some(session("s", Some("Session name"))),
             ledger: Some(ledger_session("s")),
-            thread: Some(thread("T3 title")),
         });
         assert_eq!(agent.key, AgentKey::Session("s".to_owned()));
         assert_eq!(agent.session_id.as_deref(), Some("s"));
-        assert_eq!(agent.thread_id.as_deref(), Some("t"));
         assert_eq!(
             (agent.title.as_str(), agent.project.as_str(), agent.since),
             ("Session name", "ledger-project", 500)
         );
 
-        // No session name: the ledger title wins over T3.
+        // No session name: the ledger title.
         let agent = titled(Identity {
             session: Some(session("s", None)),
             ledger: Some(ledger_session("s")),
-            thread: Some(thread("T3 title")),
         });
         assert_eq!(agent.title, "Ledger title");
 
-        // No ledger: T3 title, project and age, still keyed by session.
+        // A blank ledger title and project count as missing.
         let agent = titled(Identity {
             session: Some(session("s", None)),
-            ledger: None,
-            thread: Some(thread("T3 title")),
+            ledger: Some(ledger::Session {
+                title: Some(String::new()),
+                project: Some(String::new()),
+                first_ts: None,
+                ..ledger_session("s")
+            }),
         });
         assert_eq!(
             (agent.title.as_str(), agent.project.as_str(), agent.since),
-            ("T3 title", "t3-project", 600)
+            ("(T3) app", "app", 700)
         );
-        assert_eq!(agent.key, AgentKey::Session("s".to_owned()));
 
         // Session file only: its name and start, the folder as project.
         let agent = titled(Identity {
@@ -661,17 +601,17 @@ mod tests {
         );
         assert_eq!(agent.state().as_deref(), Some("busy"));
 
-        // Nothing: the thread key, folder label and process start.
+        // Nothing: the thread key, T3 folder label and process start.
         let agent = titled(Identity::default());
         assert_eq!(agent.key, AgentKey::Thread("t".to_owned()));
         assert_eq!(
             (agent.title.as_str(), agent.project.as_str(), agent.since),
-            ("(outside T3) app", "app", 1_010)
+            ("(T3) app", "app", 1_010)
         );
     }
 
     #[test]
-    fn ledger_state_beats_session_and_t3_status() {
+    fn ledger_state_beats_session_status() {
         let mut agent = titled(Identity {
             session: Some(session("s", None)),
             ledger: Some(ledger::Session {
@@ -681,14 +621,12 @@ mod tests {
                 }),
                 ..ledger_session("s")
             }),
-            thread: None,
         });
-        agent.status = Some(ThreadStatus::Working);
         assert_eq!(agent.state().as_deref(), Some("tool Bash"));
         agent.ledger = None;
         assert_eq!(agent.state().as_deref(), Some("busy"));
         agent.session_status = None;
-        assert_eq!(agent.state().as_deref(), Some("working"));
+        assert_eq!(agent.state(), None);
     }
 
     #[test]

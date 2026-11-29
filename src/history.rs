@@ -201,7 +201,7 @@ pub struct Usage {
 }
 
 pub fn usage(conn: &Connection, since: u64) -> rusqlite::Result<Vec<Usage>> {
-    // Titles change (T3 renames a thread after its first message), so take
+    // Titles change (T3 renames a session after its first message), so take
     // the latest title and project in the window. Cost only grows, so its
     // maximum is the latest. A log from before the cost column has none.
     let cost = if has_column(conn, "cost")? {
@@ -346,12 +346,9 @@ mod tests {
                     mem: 0,
                 })
                 .collect(),
-            thread_id: None,
             session_id: None,
             session_status: None,
             ledger: None,
-            parent_threads: Vec::new(),
-            status: None,
         }
     }
 

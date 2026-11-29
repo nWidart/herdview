@@ -1,6 +1,7 @@
 # Plan: get agent identity and transcript figures from ai-ledger, and stop reading T3's database
 
-Status: steps 2 and 3 built; step 1 (ai-ledger `/api/agents`) in progress; step 4 not started.
+Status: all four steps built. ai-ledger ships `/api/agents` with `parent_session` (ai-ledger
+PR #244), and agent-top no longer reads T3's database.
 Written 2026-11-29.
 
 ## Goal

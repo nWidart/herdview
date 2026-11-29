@@ -1,4 +1,4 @@
-//! agent-top: live CPU and memory per coding agent, grouped by Claude session or T3 thread.
+//! agent-top: live CPU and memory per coding agent, grouped by Claude session.
 
 mod agents;
 mod app;
@@ -8,7 +8,6 @@ mod ledger;
 mod report;
 mod sample;
 mod sessions;
-mod t3;
 mod time;
 mod tree;
 mod ui;

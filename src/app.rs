@@ -14,7 +14,6 @@ use crate::filter::{AgentMatch, Query};
 use crate::ledger::{Ledger, Snapshot};
 use crate::sample;
 use crate::sessions;
-use crate::t3::Titles;
 use crate::tree::{self, ViewRow};
 
 const HISTORY: usize = 300;
@@ -55,7 +54,6 @@ pub struct History {
 
 pub struct App {
     pub sys: System,
-    pub titles: Titles,
     /// Where Claude Code writes its session files.
     sessions_dir: Option<PathBuf>,
     /// `None` with `--no-ledger`.
@@ -109,7 +107,6 @@ impl App {
         std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL.max(Duration::from_millis(500)));
         let mut app = Self {
             sys,
-            titles: Titles::open(),
             sessions_dir: sessions::default_dir(),
             ledger,
             ledger_state: Snapshot::default(),
@@ -162,8 +159,6 @@ impl App {
             }
         }
 
-        self.titles.begin_refresh();
-        let titles = &mut self.titles;
         let ledger_sessions = &self.ledger_state.sessions;
         self.agents = agents::collect(&procs, |process| {
             let session = session_files.get(&process.pid).cloned();
@@ -171,19 +166,9 @@ impl App {
                 ledger: session
                     .as_ref()
                     .and_then(|file| ledger_sessions.get(&file.session_id).cloned()),
-                thread: process
-                    .thread_id
-                    .as_deref()
-                    .and_then(|id| titles.lookup(id)),
                 session,
             }
         });
-        for agent in &mut self.agents {
-            agent.status = agent
-                .thread_id
-                .as_deref()
-                .and_then(|id| self.titles.status(id));
-        }
         let user = sample::current_user(&self.sys);
         self.agents.extend(agents::orphans(&procs, user.as_ref()));
 

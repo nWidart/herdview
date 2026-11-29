@@ -1,5 +1,5 @@
-//! Timestamp parsing without a date library: ISO 8601 from T3 and
-//! ai-ledger, and the `ctime`-style `procStart` in Claude Code session files.
+//! Timestamp parsing without a date library: ISO 8601 from ai-ledger,
+//! and the `ctime`-style `procStart` in Claude Code session files.
 
 /// Days from 1970-01-01 to a civil date (Howard Hinnant's algorithm).
 fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {

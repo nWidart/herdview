@@ -130,7 +130,10 @@ impl Client {
     }
 
     fn fetch(&mut self, ids: &[String]) -> Result<Vec<Session>, String> {
-        if self.live_since.is_none_or(|since| since.elapsed() >= REPROBE) {
+        if self
+            .live_since
+            .is_none_or(|since| since.elapsed() >= REPROBE)
+        {
             match self.get("/api/agents", Some(&ids.join(",")))? {
                 (200, body) => {
                     self.live_since = None;

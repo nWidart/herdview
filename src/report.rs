@@ -6,7 +6,6 @@ use std::fmt::Write as _;
 use serde::Serialize;
 
 use crate::agents::{Agent, AgentKey, Member};
-use crate::t3::ThreadStatus;
 
 /// Stable text form of a row key, shared by the JSON output and the history log.
 pub fn key_string(key: &AgentKey) -> String {
@@ -37,9 +36,7 @@ pub struct AgentView<'a> {
     pub model: &'a str,
     /// Claude session id from the session file, `null` without one.
     pub session_id: Option<&'a str>,
-    /// T3 thread state, `null` outside T3.
-    pub status: Option<&'static str>,
-    /// ai-ledger state, else the session file's busy or idle, else `status`.
+    /// ai-ledger state, else the session file's busy or idle.
     pub state: Option<String>,
     /// Cost so far in US dollars, from ai-ledger.
     pub cost: Option<f64>,
@@ -47,8 +44,8 @@ pub struct AgentView<'a> {
     pub context: Option<u64>,
     /// Context window in tokens, from ai-ledger.
     pub window: Option<u64>,
-    /// Parent thread id, then the root thread id when it differs.
-    pub parent_threads: &'a [String],
+    /// The session that delegated to this one, from ai-ledger.
+    pub parent_session: Option<&'a str>,
     /// Seconds since the Unix epoch.
     pub since: u64,
     /// Percent of one core, summed over members.
@@ -101,12 +98,11 @@ pub fn views(agents: &[Agent]) -> Vec<AgentView<'_>> {
             kind: agent.kind,
             title: &agent.title,
             session_id: agent.session_id.as_deref(),
-            status: agent.status.map(ThreadStatus::label),
             state: agent.state(),
             cost: agent.ledger.as_ref().and_then(|l| l.cost),
             context: agent.ledger.as_ref().and_then(|l| l.context),
             window: agent.ledger.as_ref().and_then(|l| l.window),
-            parent_threads: &agent.parent_threads,
+            parent_session: agent.parent_session(),
             project: &agent.project,
             model: &agent.model,
             since: agent.since,
@@ -192,12 +188,9 @@ mod tests {
                 member(12, 2, "cargo"),
                 member(13, 1, "node"),
             ],
-            thread_id: Some("abc".to_owned()),
             session_id: None,
             session_status: None,
             ledger: None,
-            parent_threads: Vec::new(),
-            status: None,
         }
     }
 
@@ -225,6 +218,8 @@ mod tests {
         assert_eq!(row["cpu"], 6.0);
         assert_eq!(row["mem"], 4096);
         assert!(row["session_id"].is_null() && row["cost"].is_null() && row["context"].is_null());
+        assert!(row["parent_session"].is_null());
+        assert!(row.get("status").is_none() && row.get("parent_threads").is_none());
         let members = row["members"].as_array().unwrap();
         assert_eq!(members.len(), 4);
         assert_eq!(members[2]["name"], "cargo");
@@ -244,6 +239,7 @@ mod tests {
             cost: Some(3.2),
             context: Some(820),
             window: Some(1_000),
+            parent_session: Some("s0".to_owned()),
             ..Default::default()
         });
         let value: serde_json::Value = serde_json::from_str(&json(&[agent]).unwrap()).unwrap();
@@ -254,6 +250,7 @@ mod tests {
         assert_eq!(row["cost"], 3.2);
         assert_eq!(row["context"], 820);
         assert_eq!(row["window"], 1_000);
+        assert_eq!(row["parent_session"], "s0");
     }
 
     #[test]

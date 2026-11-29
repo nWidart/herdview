@@ -6,13 +6,13 @@ Every top-level `claude` or `codex` process counts as one agent. All of its
 descendants (MCP servers, shells, `cargo`, `rustc`, nested agents) are added
 to that agent's row. Claude agents are named from Claude Code's session files.
 When [ai-ledger](#ai-ledger) runs, each row also shows the session's
-context use and transcript state. Agents started by T3 Code are also labelled
-from T3's local database.
+title, project, context use and transcript state, and delegated sessions nest
+under the session that started them.
 
 ## Requirements
 
 - macOS. The tool also builds on other platforms, but there memory is plain
-  RSS and T3 titles are only found when T3 runs there.
+  RSS.
 - Rust with edition 2024 support (Rust 1.88 or later, for let chains).
 
 ## Build and run
@@ -34,25 +34,29 @@ The screen refreshes every 2 seconds.
 ## The screen
 
 - **Summary line:** the number of agents and processes, the agents' share of
-  CPU and RAM, any active filter or T3 error, and a grey
+  CPU and RAM, any active filter, and a grey
   `(ai-ledger not running)` when ai-ledger does not answer.
 - **Gauges:** system CPU and memory.
 - **Agents table:** one row per agent, with its title, state, project, agent
   and model, process count, CPU, memory, context and age.
-  - **Thread:** the session file's name, else ai-ledger's title, else the T3
-    thread title, else `(outside T3) <folder>` or `(ChatGPT app) <folder>`.
+  - **Thread:** the session file's name, else ai-ledger's title, else a
+    label from the folder: `(T3) <folder>` for an agent T3 Code started (its
+    process has `T3CODE_THREAD_ID`), `(ChatGPT app) <folder>` for the ChatGPT
+    app's Codex, and `(outside T3) <folder>` for anything else.
   - **State:** ai-ledger's transcript state (`thinking`, `tool <name>`,
     `wait <tool>` for a likely approval wait, `you` for the user's turn,
-    `idle`), else the session file's `busy` or `idle`, else the T3 status.
-  - **Project:** ai-ledger's project, else the T3 project, else the folder.
+    `idle`, `ended`), else the session file's `busy` or `idle`. Without
+    either, for example a Codex agent, it is empty.
+  - **Project:** ai-ledger's project, else the folder.
   - **Ctx:** the session's context as a percentage of the model's window,
     from ai-ledger. The column is hidden when ai-ledger knows none of the
     agents, and grey when its last three polls failed.
-  - **Age:** from ai-ledger's first transcript line, else the T3 thread's
-    creation, else the session start, else the process start.
-  - Child sessions and threads, such as subagents and delegates, are nested
-    under their parent while the parent has a running process. ai-ledger's
-    `parent_session` is used first, then T3's thread lineage.
+  - **Age:** from ai-ledger's first transcript line, else the session start,
+    else the process start.
+  - Delegated sessions are nested under the session that delegated to them,
+    while that session has a running process. The link is ai-ledger's
+    `parent_session`, so nesting needs ai-ledger. A child whose parent has no
+    row of its own stays top-level.
   - `(orphaned) N processes` collects helpers whose agent has died. These
     are MCP servers and processes started from an agent folder, such as dev
     servers left in a `.claude/worktrees/` folder.
@@ -75,7 +79,7 @@ Activity Monitor.
 | `Esc`         | Clear the search, or quit when there is none                                 |
 | `m`           | Show only matching processes in the detail pane                              |
 | `p`           | Cycle through projects                                                       |
-| `Enter` / `Space` | Collapse or expand a parent thread's child threads                       |
+| `Enter` / `Space` | Collapse or expand a parent session's delegated sessions                 |
 | `x`           | Terminate the selected agent's processes with SIGTERM, after a `y` confirmation |
 | `q`           | Quit                                                                         |
 
@@ -98,11 +102,22 @@ agent-top --json
 agent-top --json | jq -r '.[] | select(any(.members[]; .name == "cargo")) | .title'
 ```
 
-Each JSON row has `key`, `session_id`, `title`, `project`, `status` (T3),
-`state`, `cost`, `context`, `window`, `since`, `cpu`, `mem` and `members`.
-Fields agent-top does not know are `null`. The key is `session:<id>` for a
-Claude agent with a session file, else `thread:<T3 thread id>`, else
+Each JSON row has `key`, `kind`, `session_id`, `title`, `project`, `model`,
+`state`, `cost`, `context`, `window`, `parent_session`, `since`, `cpu`, `mem`
+and `members`. Fields agent-top does not know are `null`. The key is
+`session:<id>` for a Claude agent with a session file, else
+`thread:<T3 thread id>` from the process's `T3CODE_THREAD_ID`, else
 `pid:<pid>@<start time>`.
+
+The T3 `status` field and the `parent_threads` list are gone, since agent-top
+no longer reads T3's database. Use `state` instead of `status`. With
+ai-ledger, `state` covers most of what `status` gave: T3's `working` shows as
+`thinking` or `tool <name>`, `approval` as `wait <tool>` (inferred from a tool
+call that has no result yet), and `input` and `idle` as `you`. T3's
+`starting`, `waiting` and `failed` have no exact counterpart. Without
+ai-ledger, `state` is the session file's `busy` or `idle`, and `null` for
+agents without a session file, such as Codex. Use `parent_session` instead of
+`parent_threads`.
 
 Both forms ask ai-ledger once, with the same 300ms timeout as the TUI.
 
@@ -168,14 +183,11 @@ normally without ai-ledger. An ai-ledger without `/api/agents` is asked for
 
 ## T3 Code
 
-agent-top opens `~/.t3/userdata/statev2.sqlite` read-only, or
-`$T3CODE_HOME/userdata/statev2.sqlite` when `T3CODE_HOME` is set. It matches
-an agent to a thread through the `T3CODE_THREAD_ID` environment variable of
-the agent's process. Agents without it show as `(outside T3) <folder>` or
-`(ChatGPT app)`.
-
-The lookups depend on T3's internal schema. If a query fails, the summary
-line shows `T3 query failed: …`.
+agent-top does not read T3 Code's database. For an agent T3 started, it reads
+only `T3CODE_THREAD_ID` from the agent process's environment. That id keys
+the row when the process has no Claude session file, and marks the folder
+label as `(T3) <folder>` when neither the session file nor ai-ledger gives a
+title.
 
 ## Development
 
