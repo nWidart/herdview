@@ -22,7 +22,7 @@ brew install nwidart/tap/herdview
 Or the install script, which puts `herdview` in `~/.cargo/bin`:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/nWidart/herdview/releases/latest/download/herdview-installer.sh | sh
+curl -fsSL https://github.com/nWidart/herdview/releases/latest/download/herdview-installer.sh | sh
 ```
 
 Prebuilt binaries for Apple Silicon, Intel Macs and Linux (x86_64, arm64) are on the [releases page](https://github.com/nWidart/herdview/releases).
