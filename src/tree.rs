@@ -20,8 +20,8 @@ pub struct ViewRow {
 }
 
 /// For each agent, the index of the agent it nests under: the row of its
-/// ai-ledger `parent_session`, when that session has a row. Links that would
-/// form a cycle are dropped.
+/// ai-ledger `parent_session`, when that session has a row, else the row of
+/// the app-server that hosts it. Links that would form a cycle are dropped.
 fn parents(agents: &[Agent]) -> Vec<Option<usize>> {
     let by_session: HashMap<&str, usize> = agents
         .iter()
@@ -38,6 +38,10 @@ fn parents(agents: &[Agent]) -> Vec<Option<usize>> {
             agent
                 .parent_session()
                 .and_then(|id| by_session.get(id).copied())
+                .or_else(|| {
+                    let host = agent.host.as_ref()?;
+                    agents.iter().position(|other| other.key == *host)
+                })
                 .filter(|&found| found != index)
         })
         .collect();
@@ -145,6 +149,7 @@ mod tests {
     /// A session-keyed agent, delegated from `parent` per ai-ledger.
     fn agent(id: &str, parent: Option<&str>) -> Agent {
         Agent {
+            host: None,
             key: AgentKey::Session(id.to_owned()),
             kind: "claude",
             title: id.to_owned(),
@@ -197,6 +202,23 @@ mod tests {
             ])
         );
         assert!(rows[0].has_children && !rows[2].has_children);
+    }
+
+    #[test]
+    fn hosted_threads_nest_under_their_app_server() {
+        let mut server = agent("server", None);
+        server.key = AgentKey::Pid(10);
+        let hosted = |id: &str, parent: Option<&str>| Agent {
+            host: Some(AgentKey::Pid(10)),
+            ..agent(id, parent)
+        };
+        // A delegated thread nests under its delegator, not its host.
+        let agents = [hosted("t1", None), server, hosted("t2", Some("t1"))];
+        let rows = build(&agents, &[true; 3], &HashSet::new());
+        assert_eq!(
+            layout(&rows, &agents),
+            pairs(&[("server", 0), ("t1", 1), ("t2", 2)])
+        );
     }
 
     #[test]

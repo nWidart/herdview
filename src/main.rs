@@ -2,6 +2,7 @@
 
 mod agents;
 mod app;
+mod codex;
 mod filter;
 mod history;
 mod ledger;

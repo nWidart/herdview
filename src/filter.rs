@@ -130,6 +130,7 @@ mod tests {
             cpu: 0.0,
             mem: 0,
             members,
+            host: None,
         }
     }
 

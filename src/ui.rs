@@ -1008,6 +1008,7 @@ mod tests {
             };
             let started = now() - fake.age_mins * 60;
             Identity {
+                threads: Vec::new(),
                 session: Some(SessionFile {
                     session_id: (*id).to_owned(),
                     name: Some(fake.title.to_owned()),

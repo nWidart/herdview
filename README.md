@@ -5,6 +5,7 @@ Live CPU and memory per coding agent, in your terminal.
 ![herdview with made-up agents](docs/screenshot.svg)
 
 - Each top-level `claude` or `codex` process is one agent.
+- A Codex app-server, as T3 Code runs, gets one row per thread, nested under its own.
 - Its child processes count toward its row: MCP servers, shells, builds, nested agents.
 - Memory is the physical footprint, as in Activity Monitor.
 - With [ai-ledger](#ai-ledger), rows also show title, state, context use and cost.
@@ -123,6 +124,7 @@ herdview --no-ledger                      # never ask
 ## Where names come from
 
 - Claude Code session files: `~/.claude/sessions/<pid>.json`.
+- Codex's state database: `~/.codex/state_<n>.sqlite`, for thread names and models.
 - ai-ledger's session title.
 - Else the folder name.
   - `(T3)` marks an agent T3 Code started.

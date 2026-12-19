@@ -1,13 +1,16 @@
 //! Groups the process table into agents: each top-level `claude` or `codex`
 //! process plus all of its descendants. An agent started by another agent
-//! (a nested CLI or helper) counts toward its parent's row. Helpers that
-//! outlived their agent are gathered into one extra orphans row.
+//! (a nested CLI or helper) counts toward its parent's row. A Codex
+//! app-server that hosts several threads gets one more row per thread, nested
+//! under its own. Helpers that outlived their agent are gathered into one
+//! extra orphans row.
 
 use std::collections::HashMap;
 use std::path::Path;
 
 use sysinfo::Uid;
 
+use crate::codex;
 use crate::ledger;
 use crate::sample::Proc;
 use crate::sessions::SessionFile;
@@ -65,6 +68,16 @@ pub struct Identity {
     pub session: Option<SessionFile>,
     /// ai-ledger's view of that session.
     pub ledger: Option<ledger::Session>,
+    /// The Codex threads the root hosts, when it is an app-server.
+    pub threads: Vec<HostedThread>,
+}
+
+/// A Codex thread running inside an app-server process.
+#[derive(Clone, Debug, Default)]
+pub struct HostedThread {
+    pub thread: codex::Thread,
+    /// ai-ledger's view of the thread, keyed by its id.
+    pub ledger: Option<ledger::Session>,
 }
 
 pub struct Member {
@@ -85,7 +98,8 @@ pub struct Agent {
     pub title: String,
     pub project: String,
     pub model: String,
-    /// The root's Claude session id, from its session file.
+    /// The root's Claude session id, from its session file, or the Codex
+    /// thread id of a hosted thread.
     pub session_id: Option<String>,
     /// `busy` or `idle`, from the session file.
     pub session_status: Option<String>,
@@ -96,8 +110,12 @@ pub struct Agent {
     pub since: u64,
     pub cpu: f32,
     pub mem: u64,
-    /// Root first, then descendants in depth-first order.
+    /// Root first, then descendants in depth-first order. A hosted thread
+    /// has no root of its own: its members are the app-server's children
+    /// that run in its folder, each at depth 0.
     pub members: Vec<Member>,
+    /// For a hosted Codex thread, the row of its app-server.
+    pub host: Option<AgentKey>,
 }
 
 impl Agent {
@@ -287,6 +305,7 @@ pub fn orphans(procs: &[Proc], user: Option<&Uid>) -> Option<Agent> {
         session_id: None,
         session_status: None,
         ledger: None,
+        host: None,
     })
 }
 
@@ -313,25 +332,42 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
     for process in roots {
         let kind = agent_kind(process).unwrap_or_default();
 
+        let Identity {
+            session,
+            ledger,
+            threads,
+        } = lookup(process);
+
+        // Each child of an app-server goes to the thread it runs for.
+        let owned: Vec<(u32, usize)> = children
+            .get(&process.pid)
+            .into_iter()
+            .flatten()
+            .filter_map(|kid| {
+                let cwd = processes.get(kid)?.cwd.as_deref()?;
+                Some((*kid, thread_for(&threads, cwd)?))
+            })
+            .collect();
         let mut members = Vec::new();
-        push_subtree(&mut members, &processes, &children, process.pid, |_| true);
+        push_subtree(&mut members, &processes, &children, process.pid, |p| {
+            !owned.iter().any(|(kid, _)| *kid == p.pid)
+        });
 
         let cmd = &process.cmd;
         let workdir = arg_value(cmd, "--add-dir")
             .or_else(|| process.cwd.clone())
             .unwrap_or_default();
-        let folder = match project_folder(&workdir).as_str() {
-            "" | "/" => "—".to_owned(),
-            name => name.to_owned(),
-        };
-        let Identity { session, ledger } = lookup(process);
-        let nonempty = |text: &Option<String>| text.clone().filter(|t| !t.is_empty());
+        let folder = folder_label(&workdir);
 
         let title = session
             .as_ref()
             .and_then(|s| s.name.clone())
             .or_else(|| ledger.as_ref().and_then(|l| nonempty(&l.title)))
             .unwrap_or_else(|| {
+                if !threads.is_empty() {
+                    let plural = if threads.len() == 1 { "" } else { "s" };
+                    return format!("(app-server) {} thread{plural}", threads.len());
+                }
                 let launcher = cmd.first().map(String::as_str).unwrap_or_default();
                 let source = if process.thread_id.is_some() {
                     "T3"
@@ -368,6 +404,7 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
             _ => thread_key,
         };
 
+        let host = key.clone();
         agents.push(Agent {
             key,
             kind,
@@ -383,9 +420,112 @@ pub fn collect(procs: &[Proc], mut lookup: impl FnMut(&Proc) -> Identity) -> Vec
             cpu: members.iter().map(|m| m.cpu).sum(),
             mem: members.iter().map(|m| m.mem).sum(),
             members,
+            host: None,
         });
+
+        for (index, hosted) in threads.into_iter().enumerate() {
+            let mut members = Vec::new();
+            for (kid, _) in owned.iter().filter(|(_, thread)| *thread == index) {
+                push_subtree(&mut members, &processes, &children, *kid, |_| true);
+            }
+            let row = thread_agent(hosted, &host, process, members, &agents);
+            agents.push(row);
+        }
     }
     agents
+}
+
+fn nonempty(text: &Option<String>) -> Option<String> {
+    text.clone().filter(|t| !t.is_empty())
+}
+
+/// The project folder of `path`, or a dash for none or the filesystem root.
+fn folder_label(path: &str) -> String {
+    match project_folder(path).as_str() {
+        "" | "/" => "—".to_owned(),
+        name => name.to_owned(),
+    }
+}
+
+/// The thread whose folder holds `cwd`: the deepest such folder, and none
+/// when two threads share it, as nothing then tells them apart.
+fn thread_for(threads: &[HostedThread], cwd: &str) -> Option<usize> {
+    let mut best: Option<(usize, usize)> = None;
+    let mut tied = false;
+    for (index, hosted) in threads.iter().enumerate() {
+        let Some(dir) = hosted
+            .thread
+            .cwd
+            .as_deref()
+            .map(|d| d.trim_end_matches('/'))
+        else {
+            continue;
+        };
+        let inside = cwd == dir
+            || cwd
+                .strip_prefix(dir)
+                .is_some_and(|rest| rest.starts_with('/'));
+        if !inside {
+            continue;
+        }
+        match best {
+            Some((depth, _)) if depth > dir.len() => {}
+            Some((depth, _)) if depth == dir.len() => tied = true,
+            _ => {
+                best = Some((dir.len(), index));
+                tied = false;
+            }
+        }
+    }
+    best.filter(|_| !tied).map(|(_, index)| index)
+}
+
+/// The row of a Codex thread that `root` hosts, keyed by the thread id.
+///
+/// Title: thread name, then ai-ledger title, then the folder. Project:
+/// ai-ledger, then the folder. Age: ai-ledger's first transcript line, then
+/// the thread's creation, then the host's start.
+fn thread_agent(
+    hosted: HostedThread,
+    host: &AgentKey,
+    root: &Proc,
+    members: Vec<Member>,
+    agents: &[Agent],
+) -> Agent {
+    let HostedThread { thread, ledger } = hosted;
+    let folder = folder_label(thread.cwd.as_deref().unwrap_or_default());
+    let session = AgentKey::Session(thread.id.clone());
+    let key = if agents.iter().any(|a| a.key == session) {
+        AgentKey::ThreadPid(thread.id.clone(), root.pid)
+    } else {
+        session
+    };
+    Agent {
+        key,
+        kind: "codex",
+        title: thread
+            .name
+            .or_else(|| ledger.as_ref().and_then(|l| nonempty(&l.title)))
+            .unwrap_or_else(|| format!("(codex thread) {folder}")),
+        project: ledger
+            .as_ref()
+            .and_then(|l| nonempty(&l.project))
+            .unwrap_or(folder),
+        model: thread.model.unwrap_or_default(),
+        session_id: Some(thread.id),
+        session_status: None,
+        since: ledger
+            .as_ref()
+            .and_then(|l| l.first_ts.as_deref())
+            .and_then(parse_iso8601)
+            .or(thread.created_at)
+            .unwrap_or(root.start_time),
+        ledger,
+        cpu: members.iter().map(|m| m.cpu).sum(),
+        mem: members.iter().map(|m| m.mem).sum(),
+        members,
+        host: Some(host.clone()),
+    }
 }
 
 #[cfg(test)]
@@ -602,6 +742,7 @@ mod tests {
     fn identity_precedence() {
         // Both sources: session name, ledger project, ledger age.
         let agent = titled(Identity {
+            threads: Vec::new(),
             session: Some(session("s", Some("Session name"))),
             ledger: Some(ledger_session("s")),
         });
@@ -614,6 +755,7 @@ mod tests {
 
         // No session name: the ledger title.
         let agent = titled(Identity {
+            threads: Vec::new(),
             session: Some(session("s", None)),
             ledger: Some(ledger_session("s")),
         });
@@ -621,6 +763,7 @@ mod tests {
 
         // A blank ledger title and project count as missing.
         let agent = titled(Identity {
+            threads: Vec::new(),
             session: Some(session("s", None)),
             ledger: Some(ledger::Session {
                 title: Some(String::new()),
@@ -657,6 +800,7 @@ mod tests {
     #[test]
     fn ledger_state_beats_session_status() {
         let mut agent = titled(Identity {
+            threads: Vec::new(),
             session: Some(session("s", None)),
             ledger: Some(ledger::Session {
                 state: Some(ledger::State {
@@ -691,6 +835,96 @@ mod tests {
                 &AgentKey::Session("s".to_owned()),
                 &AgentKey::Thread("t".to_owned())
             ]
+        );
+    }
+
+    fn hosted(id: &str, cwd: &str, name: Option<&str>) -> HostedThread {
+        HostedThread {
+            thread: codex::Thread {
+                id: id.to_owned(),
+                name: name.map(str::to_owned),
+                model: Some("gpt-6.3-astra".to_owned()),
+                cwd: Some(cwd.to_owned()),
+                created_at: Some(600),
+            },
+            ledger: None,
+        }
+    }
+
+    fn in_dir(mut p: Proc, cwd: &str) -> Proc {
+        p.cwd = Some(cwd.to_owned());
+        p
+    }
+
+    #[test]
+    fn app_server_threads_get_own_rows() {
+        let procs = [
+            in_dir(proc(10, None, "codex"), "/Users/me"),
+            proc(11, Some(10), "codex-code-mode-host"),
+            in_dir(proc(12, Some(10), "zsh"), "/w/roadwright/road-act"),
+            proc(13, Some(12), "cargo"),
+            in_dir(
+                proc(14, Some(10), "caveman-mcp"),
+                "/w/roadwright/highways/app",
+            ),
+            // Two threads share this folder, so its process stays on the host.
+            in_dir(proc(15, Some(10), "node_repl"), "/w/php-hybrid"),
+        ];
+        let agents = collect(&procs, |_| Identity {
+            threads: vec![
+                hosted("a", "/w/roadwright/road-act", Some("Road act")),
+                hosted("b", "/w/roadwright/highways/", None),
+                hosted("c", "/w/php-hybrid", Some("Orchestration")),
+                hosted("d", "/w/php-hybrid", None),
+            ],
+            ..Identity::default()
+        });
+        let rows: Vec<(&AgentKey, &str, Vec<u32>)> = agents
+            .iter()
+            .map(|a| {
+                let pids = a.members.iter().map(|m| m.pid).collect();
+                (&a.key, a.title.as_str(), pids)
+            })
+            .collect();
+        let session = |id: &str| AgentKey::Session(id.to_owned());
+        assert_eq!(
+            rows,
+            [
+                (
+                    &AgentKey::Pid(10),
+                    "(app-server) 4 threads",
+                    vec![10, 11, 15]
+                ),
+                (&session("a"), "Road act", vec![12, 13]),
+                (&session("b"), "(codex thread) highways", vec![14]),
+                (&session("c"), "Orchestration", vec![]),
+                (&session("d"), "(codex thread) php-hybrid", vec![]),
+            ]
+        );
+        let road = &agents[1];
+        assert_eq!(road.host, Some(AgentKey::Pid(10)));
+        assert_eq!((road.kind, road.model.as_str()), ("codex", "gpt-6.3-astra"));
+        assert_eq!((road.project.as_str(), road.since), ("road-act", 600));
+        assert_eq!(road.session_id.as_deref(), Some("a"));
+        assert_eq!((road.cpu, road.mem), (2.0, 200));
+        assert_eq!(road.members[1].depth, 1);
+    }
+
+    #[test]
+    fn hosted_thread_prefers_ledger_over_folder() {
+        let mut thread = hosted("s", "/w/app", None);
+        thread.ledger = Some(ledger_session("s"));
+        let agents = collect(&[proc(10, None, "codex")], |_| Identity {
+            threads: vec![thread.clone()],
+            ..Identity::default()
+        });
+        assert_eq!(
+            (
+                agents[1].title.as_str(),
+                agents[1].project.as_str(),
+                agents[1].since
+            ),
+            ("Ledger title", "ledger-project", 500)
         );
     }
 
