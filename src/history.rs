@@ -324,6 +324,7 @@ mod tests {
 
     fn agent(id: &str, cpu: f32, mem: u64, procs: usize) -> Agent {
         Agent {
+            host: None,
             key: AgentKey::Thread(id.to_owned()),
             kind: "claude",
             title: format!("title {id}"),

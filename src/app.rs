@@ -10,7 +10,8 @@ use ratatui::layout::{Position, Rect};
 use ratatui::widgets::TableState;
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, Signal, System, UpdateKind};
 
-use crate::agents::{self, Agent, AgentKey, Identity};
+use crate::agents::{self, Agent, AgentKey, HostedThread, Identity};
+use crate::codex;
 use crate::filter::{AgentMatch, Query};
 use crate::ledger::{Ledger, Snapshot};
 use crate::sample;
@@ -68,6 +69,8 @@ pub struct App {
     pub machine: Machine,
     /// Where Claude Code writes its session files.
     sessions_dir: Option<PathBuf>,
+    /// Codex's thread names, models and folders.
+    codex: codex::Store,
     /// `None` with `--no-ledger`.
     ledger: Option<Ledger>,
     /// ai-ledger's latest answer, read at each refresh.
@@ -149,6 +152,7 @@ impl App {
             sys,
             machine: Machine::default(),
             sessions_dir: sessions::default_dir(),
+            codex: codex::Store::default(),
             ledger,
             ledger_state: Snapshot::default(),
             noted_live_fallback: false,
@@ -191,10 +195,20 @@ impl App {
             .as_deref()
             .map(|dir| sessions::read(dir, |pid| start_times.get(&pid).copied()))
             .unwrap_or_default();
+        // Codex app-servers host many threads in one process.
+        let hosted: HashMap<u32, Vec<String>> = procs
+            .iter()
+            .filter(|p| p.name == "codex")
+            .map(|p| (p.pid, codex::live_thread_ids(p.pid)))
+            .filter(|(_, ids)| !ids.is_empty())
+            .collect();
+        let thread_ids: Vec<String> = hosted.values().flatten().cloned().collect();
+        let codex_threads = self.codex.threads(&thread_ids);
         if let Some(ledger) = self.ledger.as_mut() {
             let mut ids: Vec<String> = session_files
                 .values()
                 .map(|file| file.session_id.clone())
+                .chain(thread_ids.iter().cloned())
                 .collect();
             ids.sort();
             ids.dedup();
@@ -210,11 +224,27 @@ impl App {
         let ledger_sessions = &self.ledger_state.sessions;
         self.agents = agents::collect(&procs, |process| {
             let session = session_files.get(&process.pid).cloned();
+            let threads = hosted
+                .get(&process.pid)
+                .into_iter()
+                .flatten()
+                .map(|id| HostedThread {
+                    thread: codex_threads
+                        .get(id)
+                        .cloned()
+                        .unwrap_or_else(|| codex::Thread {
+                            id: id.clone(),
+                            ..codex::Thread::default()
+                        }),
+                    ledger: ledger_sessions.get(id).cloned(),
+                })
+                .collect();
             Identity {
                 ledger: session
                     .as_ref()
                     .and_then(|file| ledger_sessions.get(&file.session_id).cloned()),
                 session,
+                threads,
             }
         });
         let user = sample::current_user(&self.sys);

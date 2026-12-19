@@ -174,6 +174,7 @@ mod tests {
 
     fn agent() -> Agent {
         Agent {
+            host: None,
             key: AgentKey::Thread("abc".to_owned()),
             kind: "claude",
             title: "Fix the build".to_owned(),
